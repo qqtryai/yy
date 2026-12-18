@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>语文试卷讲评课件</title>
+<style>
+:root{--bg:#f4efe4;--card:#fffdf8;--ink:#2b2823;--sub:#6f685c;--line:#e2d9c5;--accent:#b23a2e;--blue:#5c7494;--blue-soft:#e8edf4;--green:#3f7a5a;--green-soft:#e6f2ea;--amber:#f3e4b8;--amber-soft:#faf3df;--red-soft:#fbeae7;--head:#6d819d;--fs:1;
+ --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;--sans:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
+[data-theme=light]{--bg:#eef1f5;--card:#fff;--line:#d9dee6;--amber-soft:#fff8e5}
+[data-theme=dark]{--bg:#1d2026;--card:#272b33;--ink:#e8e6e1;--sub:#a29f98;--line:#3b4049;--blue-soft:#2f3947;--green-soft:#26382e;--amber:#5a4c22;--amber-soft:#3a3523;--red-soft:#43282a;--head:#3d4a5e;--accent:#e0705f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:calc(17px*var(--fs));line-height:1.75}
+#app{height:100vh;display:flex;flex-direction:column}
+.top{background:var(--head);color:#fff;padding:10px 22px 8px;border-bottom:3px solid #c9a24a}
+.tagrow{display:flex;justify-content:space-between;align-items:center;font-size:.72em}
+.pill{border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:0 12px}
+.top h1{margin:2px 0 0;font:600 1.35em var(--serif);letter-spacing:.04em}
+.top h1 small{font:400 .55em var(--sans);opacity:.8;margin-left:1em;letter-spacing:.1em}
+#scorebox{font-weight:600}
+#banner{background:var(--amber-soft);color:#7a5a12;font-size:.78em;padding:3px 22px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+#banner button{background:none;border:0;cursor:pointer;color:inherit}
+#secnav{display:flex;gap:8px;padding:10px 16px 0;overflow-x:auto;background:var(--bg)}
+#secnav button{flex:none;border:1px solid var(--line);border-bottom:0;background:var(--card);color:var(--ink);border-radius:10px 10px 0 0;padding:4px 14px;font:inherit;font-size:.82em;cursor:pointer;opacity:.8}
+#secnav button.on{opacity:1;background:var(--blue-soft);border-color:var(--blue);font-weight:700}
+#secnav small{margin-left:.5em;color:var(--sub);font-size:.8em}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;padding:12px 16px 14px;border-top:1px solid var(--line)}
+.pane{overflow:auto;min-height:0;scroll-behavior:smooth}
+#right{padding-bottom:150px}
+.lcard{background:var(--card);border:1px solid var(--blue);border-radius:12px;overflow:hidden}
+.ltabs{display:flex;gap:4px;background:var(--head);padding:6px 8px 0}
+.ltabs button{border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:.8em;padding:3px 14px;border-radius:8px 8px 0 0;cursor:pointer}
+.ltabs button.on{background:var(--card);color:var(--ink);font-weight:700}
+.lbody{padding:14px 18px 22px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.chip{font-size:.72em;padding:0 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue);border:1px solid var(--line)}
+.chip.amber{background:var(--amber);color:#6b5311}.chip.red{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ptitle{font:700 1.15em var(--serif);margin:4px 0 2px}
+.byline{color:var(--sub);font-size:.8em;margin-bottom:8px}
+.tipbox{background:var(--amber-soft);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.8em;color:var(--sub);margin:8px 0 12px}
+.legend{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.75em;color:var(--sub);margin-bottom:10px;display:flex;gap:14px;flex-wrap:wrap}
+.para{font-family:var(--serif);font-size:1.08em;line-height:2;margin:0 0 .6em;position:relative}
+.pn{display:inline-block;font:700 .62em var(--sans);background:var(--blue);color:#fff;border-radius:4px;min-width:1.6em;text-align:center;margin-right:.55em;vertical-align:.2em;font-style:normal}
+.tbtn{font:600 .6em var(--sans);border:1px solid var(--blue);color:var(--blue);background:var(--card);border-radius:99px;padding:0 .6em;margin-left:.4em;cursor:pointer}
+.trans{font:.86em/1.8 var(--sans);background:var(--blue-soft);border-radius:8px;padding:6px 12px;margin:2px 0 4px;color:var(--ink)}
+.gl{border-bottom:2px dotted var(--blue);cursor:pointer;position:relative;background:rgba(243,228,184,.45)}
+.gl.char{border-bottom-style:dashed}
+.gl.open::after{content:attr(data-g);position:absolute;left:0;top:100%;z-index:5;width:max-content;max-width:16em;background:#2b2823;color:#fff;font:400 .78em/1.6 var(--sans);padding:4px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.um{background:#ffe97a;color:#222}
+.loc{background:#ffd166;box-shadow:0 0 0 2px #f4a300;border-radius:3px;color:#222;animation:pulse 1.2s 2}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(244,163,0,.35)}}
+.ptable{width:100%;border-collapse:separate;border-spacing:0 8px}
+.ptable td{padding:8px 12px;vertical-align:top;font-size:.95em}
+.ptable td:first-child{background:var(--amber-soft);border-radius:8px 0 0 8px;font-family:var(--serif)}
+.ptable td:last-child{background:var(--blue-soft);border-radius:0 8px 8px 0}
+.ptable small{display:block;color:var(--sub);font-size:.72em}
+.notes{font-size:.78em;color:var(--sub);border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.flow .step{background:var(--blue-soft);border-radius:10px;padding:8px 14px;margin-bottom:6px;position:relative}
+.flow .step b{color:var(--blue)}
+.flow .step+.step::before{content:"↓";position:absolute;top:-1.15em;left:50%;color:var(--sub)}
+.thread{background:var(--amber-soft);border-left:4px solid var(--accent);padding:6px 12px;margin-bottom:12px;border-radius:0 8px 8px 0}
+.appr h3{margin:0 0 6px;font-size:1em;color:var(--blue)}
+.appr .chips .chip{font-size:.85em}
+.appr dl{margin:8px 0}.appr dt{font-weight:700;margin-top:8px;color:var(--blue)}.appr dd{margin:0}
+.warn{background:var(--red-soft);border-radius:8px;padding:6px 12px;font-size:.82em;color:var(--accent);margin-top:8px}
+.rcard{background:var(--card);border:1px solid var(--blue);border-radius:12px;padding:14px 18px 18px;margin-bottom:14px}
+.qnav{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.qnav button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.8em;min-width:2.1em;border-radius:8px;cursor:pointer}
+.qnav button.on{background:var(--head);color:#fff;border-color:var(--head)}
+.qnav button.done{border-color:var(--green);color:var(--green)}
+.qnav .sp{flex:1}
+.qnav .seg{display:flex;gap:0}.qnav .seg button{border-radius:0}.qnav .seg button:first-child{border-radius:8px 0 0 8px}.qnav .seg button:last-child{border-radius:0 8px 8px 0}
+.qhead{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.qhead .no{background:var(--head);color:#fff;font-weight:700;font-size:.8em;padding:0 12px;border-radius:6px}
+.qhead .diff{margin-left:auto;font-size:.72em;color:var(--sub)}
+.stem{font:600 1.1em/1.8 var(--sans);margin:4px 0 10px}
+.opts .opt{display:flex;gap:10px;border:1px solid var(--line);background:var(--amber-soft);border-radius:10px;padding:8px 14px;margin-bottom:8px;cursor:pointer;font-family:var(--serif);font-size:1.02em}
+.opts .opt:hover{border-color:var(--blue)}
+.opt .ol{font:700 .8em var(--sans);width:1.7em;height:1.7em;line-height:1.7em;flex:none;text-align:center;border-radius:50%;background:var(--card);border:1px solid var(--line);margin-top:.2em}
+.opt.picked{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+.opt.ok{background:var(--green-soft);border-color:var(--green)}.opt.ok .ol{background:var(--green);color:#fff;border-color:var(--green)}
+.opt.bad{background:var(--red-soft);border-color:var(--accent)}.opt.bad .ol{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ot{flex:1}
+.obasis{font:.82em/1.7 var(--sans);margin-top:6px;padding:6px 10px;background:rgba(255,255,255,.55);border-radius:8px}
+[data-theme=dark] .obasis{background:rgba(0,0,0,.2)}
+.obasis b{margin-right:.6em;padding:0 .5em;border-radius:4px;color:#fff;background:var(--green)}.obasis b.r{background:var(--accent)}
+.obasis .bs{color:var(--sub)}
+.btn{font:inherit;font-size:.82em;border:1px solid var(--blue);background:var(--card);color:var(--blue);border-radius:99px;padding:2px 16px;cursor:pointer;margin:6px 8px 0 0}
+.btn.pri{background:var(--head);color:#fff;border-color:var(--head)}.btn.locbtn{border-color:#c98a00;color:#9a6a00}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.reveal{margin-top:14px;border:1px solid var(--green);background:var(--green-soft);border-radius:10px;padding:10px 14px}
+.reveal .lbl,.stdans .lbl,.mine .lbl{font-size:.72em;font-weight:700;color:var(--green);margin-right:.8em}
+.reveal .ans{font-size:1.1em}.reveal .ans b{font-size:1.3em;color:var(--green);margin-left:.4em}
+.reveal>div{margin-bottom:8px}.reveal>div:last-child{margin-bottom:0}
+.verdict{font-weight:700}.verdict.good{color:var(--green)}.verdict.bad{color:var(--accent)}
+.method{background:var(--blue-soft);border:1px dashed var(--blue);border-radius:10px;padding:8px 14px}
+.method h4{margin:0 0 4px;font-size:.88em;color:var(--blue)}
+.method ol{margin:0;padding-left:1.4em;font-size:.9em}
+.pit{background:var(--red-soft);border-radius:8px;padding:6px 14px;font-size:.88em}
+.pit b{color:var(--accent)}
+.evnote{font-size:.82em;color:#8a5a00;background:var(--amber-soft);border-radius:8px;padding:4px 12px;margin-top:6px}
+textarea,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;width:100%}
+textarea{min-height:5.5em;resize:vertical}
+.blank{display:flex;gap:8px;align-items:center;margin:8px 0}.bl{flex:none;background:var(--blue-soft);color:var(--blue);font-size:.75em;font-weight:700;padding:0 8px;border-radius:4px}
+.subhead{font-size:.75em;color:var(--sub);margin-bottom:4px}.substem{font:1.05em/1.9 var(--serif);margin-bottom:8px}
+.stdans{font:1.05em var(--serif);padding:2px 0 2px 4.2em}.stdans .lbl{margin-left:-4.2em}
+.hot{color:var(--accent);font-weight:900;border-bottom:2px solid var(--accent)}
+.hotnote{font-size:.78em;color:var(--accent);padding-left:4.2em}
+.mine{font:1.02em var(--serif);padding:2px 0 2px 4.2em;margin-bottom:4px}.mine .lbl{margin-left:-4.2em;color:var(--sub)}.mine b{margin-left:.8em;font:700 .75em var(--sans)}.mine.good b{color:var(--green)}.mine.bad b{color:var(--accent)}
+.wrong{color:var(--accent);text-decoration:line-through;font-weight:700}.miss{color:var(--accent);font-size:.75em;margin-left:.6em;font-family:var(--sans)}
+.ovl{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;font-size:.85em;cursor:pointer;background:var(--amber-soft)}
+.ovl.on{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 2px var(--blue-soft)}
+.wtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.wtabs button{border:1px solid var(--line);background:var(--amber-soft);color:var(--ink);font:inherit;font-size:.82em;border-radius:99px;padding:1px 14px;cursor:pointer}
+.wtabs button.on{background:var(--head);color:#fff;border-color:var(--head)}
+.wbox h4{margin:12px 0 4px;color:var(--blue);font-size:.92em}.wbox ul,.wbox ol{margin:4px 0;padding-left:1.4em}
+.wcard{background:var(--amber-soft);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:8px}
+.wcard b.t{color:var(--accent)}
+.model{display:grid;grid-template-columns:3fr 2fr;gap:6px 14px}
+.model .mp{font:1em/2 var(--serif);text-indent:2em}.model .mc{font-size:.8em;line-height:1.7;background:var(--blue-soft);border-radius:8px;padding:4px 10px;align-self:start;color:var(--ink)}
+.lock{text-align:center;padding:30px;color:var(--sub);border:2px dashed var(--line);border-radius:12px}
+.rub{width:100%;border-collapse:collapse;font-size:.85em}.rub td,.rub th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.rub th{background:var(--blue-soft)}
+#dock{position:fixed;right:18px;bottom:16px;z-index:20}
+.dockbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:13px}
+.dockbox .row{display:flex;gap:6px;margin-bottom:6px;justify-content:flex-end;align-items:center}.dockbox .row:last-child{margin:0}
+.dockbox button,#dockmini{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer;white-space:nowrap}
+.dockbox button.on{background:var(--head);color:#fff;border-color:var(--head)}.dockbox button[disabled]{opacity:.4}
+.dockbox .fs{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}.dockbox .fs button{border:0;border-radius:0}.dockbox .fs span{padding:0 8px}
+#dockmini{box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#notes{position:fixed;left:18px;bottom:16px;width:340px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);z-index:20}
+#notes textarea{min-height:140px}
+#cover{position:fixed;inset:0;z-index:50;background:var(--head);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+#cover h1{font:700 2.6em var(--serif);letter-spacing:.08em;margin:.4em 0}#cover p{opacity:.8;letter-spacing:.2em}
+#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#2b2823;color:#fff;padding:14px 34px;border-radius:14px;font:700 1.6em var(--serif);z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+[hidden]{display:none!important}
+#print-root{display:none}
+/* 无材料的板块：左栏隐藏，题目占满 */
+.cols.solo{grid-template-columns:minmax(0,1fr)}.cols.solo #left{display:none}
+@media (max-width:900px){.cols{grid-template-columns:1fr;overflow:auto}.pane{overflow:visible}}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}#app,#dock,#notes,#cover,#toast{display:none!important}
+ #print-root{display:block;font-family:var(--serif);line-height:1.8}
+ #print-root h1{font-size:18pt;text-align:center}#print-root h2{font-size:14pt;border-bottom:2px solid #333;margin-top:1.4em}
+ #print-root .q{break-inside:avoid;margin:10px 0 14px}#print-root .a{background:#f3f3f3;padding:4px 10px;font-size:10pt;border-left:3px solid #666;margin-top:4px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="top"><div class="tagrow"><span class="pill" id="tag"></span><span id="scorebox"></span></div><h1 id="title"></h1></header>
+ <div id="banner" hidden></div>
+ <nav id="secnav"></nav>
+ <main class="cols"><aside id="left" class="pane"></aside><section id="right" class="pane"></section></main>
+</div>
+<div id="dock">
+ <div class="dockbox" id="dockbox">
+  <div class="row"><button data-tool="mode" title="切换会清空作答与揭晓状态">教师模式</button><button data-tool="reveal">答案隐藏</button><button data-tool="annot">标注</button><button data-tool="locate">定位原文</button></div>
+  <div class="row"><div class="fs"><button data-tool="fsm">A−</button><span id="fsv">100%</span><button data-tool="fsp">A+</button></div><button data-tool="timer">计时</button><button data-tool="draw">抽题</button><button data-tool="cover">封面</button></div>
+  <div class="row"><button data-tool="notes">笔记本</button><button data-tool="theme">主题</button><button data-tool="print">打印讲义</button><button data-tool="fold">收起</button></div>
+ </div>
+ <button id="dockmini" hidden data-tool="fold">工具栏</button>
+</div>
+<div id="notes" hidden><b style="font-size:13px">笔记本 · 当前题</b><textarea id="notesta" placeholder="记下这题要补充的内容…"></textarea></div>
+<div id="cover" hidden><span class="pill" id="ctag"></span><h1 id="ctitle"></h1><p id="csub"></p><p style="font-size:.8em">点击任意处进入</p></div>
+<div id="toast" hidden></div>
+<div id="print-root"></div>
+
+<script>
+const EXAM = {"meta": {"tag": "七年级上 · 期末辅导（一）", "title": "七年级语文 2025—2026 学年上期末辅导（一）", "subtitle": "讲评课件 · 原文溯源 · 答题思路", "reviewed": true}, "sections": [{"id": "basics", "title": "基础·运用", "passages": [{"id": "t1", "title": "写在前面", "genre": "语段·议论", "tag": "活动成果初稿", "numbered": false, "reading_tip": "**读法**：这是一段「先叙事、后点题」的议论性语段。先抓住第③段那句「美就沉睡在你眼前的事物里」——全文的观点就在这里，前面的观察、共鸣都是为它铺垫。", "paragraphs": [{"id": "p1", "text": "①美，始于沉浸式的观察。"}, {"id": "p2", "text": "②当你静心观察时，你与事物的对话便开始了。你不再匆匆掠过窗边的那株白杨，你开始关注与同伴朝夕相处中的点点滴滴，你甚至会情不自禁地伸手触摸书页上的那些文字，于是，某种真切的共鸣便悄然产生了。终于，你在寻常中获得了新的______（启事/启示），在微小里窥见了壮阔的波澜。"}, {"id": "p3", "text": "③原来，美就沉睡在你眼前的事物里，只等你来为它加冕！"}, {"id": "p4", "text": "④去吧，去观察，去发现！让这美丽的世界为你重新打开！"}], "glosses": [{"term": "加冕", "gloss": "本指君主即位时戴上王冠的仪式；这里比喻把「美」赋予沉睡的事物", "kind": "word"}], "thread": "观察（第①②段）→ 顿悟（第③段）→ 召唤（第④段）：全文层层推进，落点是「美要靠人赋予」", "structure": [{"label": "起：亮出观点", "paras": "第①段", "text": "「美，始于沉浸式的观察」，一句话定调。"}, {"label": "承：展开过程", "paras": "第②段", "text": "从「不再匆匆掠过」到「共鸣悄然产生」，写出观察带来的变化。"}, {"label": "转：点明本质", "paras": "第③段", "text": "「美就沉睡在你眼前的事物里」，揭示美的存在方式。"}, {"label": "合：发出号召", "paras": "第④段", "text": "三个祈使句收束，语气上扬。"}]}, {"id": "t2", "title": "迷人的“眼睛”", "genre": "语段·散文", "tag": "散文 · 咏物", "numbered": false, "reading_tip": "**读法**：先分清哪几句是「写景」、哪几句是「感悟」。全篇由「杨树的斑纹」写到「伤疤」，再升到「勋章」，这是典型的「由物及理」——读懂这个转折，第4、5题都不难。\n**画线句**：①树干上的椭圆形斑纹，看起来像一只只睁开的眼睛。②我专注学习的时候，你们总会忍不住地眉开眼笑。③一只，两只，三只……七只深浅不一的眸，花枝招展地嵌在树皮里。④随着树的生长，伤疤被岁月缓缓展平，最终成了凝视世界的窗。", "paragraphs": [{"id": "p1", "text": "①坐在窗边的妙处，便是当晨光斜切过教室的窗框时，我发现杨树醒了。树干上的椭圆形斑纹，看起来像一只只睁开的眼睛。"}, {"id": "p2", "text": "②于我而言，这可是真的眼睛呀！我专注学习的时候，你们总会忍不住地眉开眼笑。我正要倚窗伸个懒腰，目光不经意地与你们相遇。一只，两只，三只……七只深浅不一的眸，花枝招展地嵌在树皮里。这时，我才发觉，开学时那些稚嫩青灰的眸，如今已染成深深的琥珀色，连轮廓也被时间抻开了些。"}, {"id": "p3", "text": "③正疑惑，“咔嚓”一声轻响，一段枯枝脱落，树干上留下一个凸起。这个凸起让我恍然大悟：所谓“眼睛”，原来是树枝离去后留下的伤疤。随着树的生长，伤疤被岁月缓缓展平，最终成了凝视世界的窗。"}, {"id": "p4", "text": "④阳光穿过树梢，我仿佛听见大自然在低语：你的“眼睛”，是枯枝告别树干后留下的伤疤；你的“眼睛”，是风雨刻在年轮上的勋章； 【甲】 。"}], "glosses": [{"term": "抻", "gloss": "chēn，拉长、扯开", "kind": "char"}, {"term": "花枝招展", "gloss": "形容女子打扮得十分艳丽；这里修饰「眸」，对象不当", "kind": "word"}, {"term": "眉开眼笑", "gloss": "形容高兴愉快的样子；这里用来写「眼睛」，是拟人", "kind": "word"}], "thread": "发现斑纹（第①段）→ 当作眼睛（第②段）→ 揭出伤疤（第③段）→ 升为勋章（第④段）：由「像眼睛」到「是伤疤」再到「是勋章」，完成由物及理", "structure": [{"label": "起：发现", "paras": "第①段", "text": "晨光中的杨树，「椭圆形斑纹」像眼睛，是全文的触发点。"}, {"label": "承：想象", "paras": "第②段", "text": "把斑纹当成「真的眼睛」，用「眸」「抻开」把树写活。"}, {"label": "转：揭底", "paras": "第③段", "text": "枯枝脱落，点破「眼睛」原是伤疤——全文的转折与深度所在。"}, {"label": "合：升华", "paras": "第④段", "text": "排比句把伤疤说成「勋章」，物象升华为精神。"}], "approach": {"title": "语段阅读 · 做题思路", "chips": ["先标修辞", "再看对象", "最后回原文"], "items": [{"label": "修辞题：先判断再验证", "text": "比喻看「像」「仿佛」和本体喻体；拟人看是否把物当人写（「眉开眼笑」「低语」）。判断完，还要问一句：这个喻体贴不贴切？"}, {"label": "成语题：查对象", "text": "成语错用最常见的是「对象不当」——「花枝招展」只能形容女子打扮，修饰「眸」就不通。其次是望文生义、感情色彩不合。"}, {"label": "仿写题：先拆句式", "text": "拆出「你的『眼睛』，是……的……」这个骨架，再看前面两句的落点（伤疤—告别、勋章—风雨），第三句要换一个角度，不能重复。"}], "pitfalls": ["只答「用了比喻」，不说比喻写出了什么", "看到「花枝招展」觉得「有文采」就放过", "仿写只换词不换意，三句意思重复"]}}, {"id": "t3", "title": "同桌的“烟花”", "genre": "语段·记叙", "tag": "记叙 · 校园生活", "numbered": false, "reading_tip": "**读法**：抓住「烟花」这个喻体——苹果的纹路像烟花，同桌的三声「叭」也是烟花。全段写的是「解不开的题」如何被一个苹果化开。", "paragraphs": [{"id": "p1", "text": "①笔尖在这道题的位置停了足足七分钟。这时下课铃声响了，我卡在这道题里，走不出死胡同。"}, {"id": "p2", "text": "②忽然，视线边缘滚进来一个苹果，是同桌推过来的。我放下笔，疲惫地垂下眼，俯视它：红黄交织的丝状纹路从顶部辐射而出，宛如漫天洒落的流星雨。“叭——叭——叭——”三声脆响，耳边传来同桌模仿烟花绽放的声音。"}, {"id": "p3", "text": "③原来这是一束被封存在苹果里的烟花呀！______"}], "thread": "卡题（烦）→ 推来苹果（暖）→ 读懂烟花（悟）：情绪从「走不出死胡同」到「死结松动」", "structure": [{"label": "起：困境", "paras": "第①段", "text": "「七分钟」「死胡同」，写足卡题的焦躁。"}, {"label": "承：转机", "paras": "第②段", "text": "苹果「滚进来」、三声「叭」，用动作和声音写同桌的关心。"}, {"label": "合：感悟", "paras": "第③段", "text": "「被封存在苹果里的烟花」，把物象与心意合成一句。"}]}, {"id": "t4", "title": "惊艳的表演", "genre": "语段·记叙", "tag": "名著关联 · 校园戏剧节", "numbered": false, "reading_tip": "**读法**：先认人（二郎神、孙悟空），再看写法（「不必说……也不必说……单是……」）。第③段的排比句式，是这段最值得学的地方。\n**背景**：「仪容清俊貌堂堂……」一段是《西游记》对二郎神的赞语，可据此认人；「淡鹓黄」写衣色如鹓羽般淡黄。", "paragraphs": [{"id": "p1", "text": "①校园戏剧节的表演开始啦！"}, {"id": "p2", "text": "②刚坐下，就看见一位扮相清奇又秀气的人物领着众将来到水帘洞外。那样貌真是“仪容清俊貌堂堂，两耳垂肩目有光。头戴三山飞凤帽，身穿一领淡鹓黄。缕金靴衬盘龙袜，玉带团花八宝妆。腰挎弹弓新月样，手执三尖两刃枪。”这时，舞台上另一个人物将金箍棒掣起，笑嘻嘻地高叫道：“你是何方小将，辄敢大胆到此挑战？”不多时，二人便在方寸舞台上刀棒相交，大战三百回合，分外精彩！"}, {"id": "p3", "text": "③更令人惊艳的是主创团队高超的想象力。不必说那蓝绸如何无中生浪，一抖一扬间便见鱼跃鹰翔；也不必说那金箍棒如何立地成旗，土地庙在欢笑声里轰然露馅儿。单是追光灯下的皮影出现在眼前时，那饿鹰扑雀、鱼鹰待鱼、灰鹤啄蛇等斗法瞬间真是令人拍案叫绝！这表演让满座少年亲眼目睹了一回活灵活现的《西游记》。"}], "glosses": [{"term": "掣", "gloss": "chè，拽，拉", "kind": "char"}, {"term": "辄", "gloss": "就", "kind": "char"}, {"term": "露馅儿", "gloss": "比喻不愿让人知道的事暴露出来", "kind": "word"}], "thread": "开场（第①段）→ 人物与打斗（第②段）→ 舞台想象力（第③段）：由「演什么」到「怎么演」", "structure": [{"label": "起：一句话入场", "paras": "第①段", "text": "「表演开始啦」，语气欢快，定下全文基调。"}, {"label": "承：演什么", "paras": "第②段", "text": "先写二郎神的扮相（引赞语），再写孙悟空叫阵、二人打斗。"}, {"label": "合：怎么演", "paras": "第③段", "text": "用「不必说……也不必说……单是」层层推出最精彩的皮影斗法。"}]}], "questions": [{"no": 1, "kind": "书写", "score": 2, "tag": "选讲", "difficulty": "易", "stem": "请你用正楷字书写“发现校园生活之美”八个字作为标题。", "answer_text": "正楷书写「发现校园生活之美」，字迹工整、笔画规范。", "points": ["笔画规范：横平竖直，不连笔、不草写（1分）", "结构匀称：字的大小一致，间距均匀，居中书写（1分）"], "approach": ["先看清八个字的结构：发现／校园／生活／之美，按词组分好间距。", "「美」字注意上下比例，「之」字注意最后的平捺。", "整行居中，不顶格、不压线。"], "pitfalls": ["用行书、连笔字", "字越写越小或越写越歪"], "passage": "t1"}, {"no": 2, "kind": "字音字形·词语运用", "score": 2, "tag": "重点", "difficulty": "易", "stem": "小组同学对加点字的读音和横线处填入的词语产生了疑问。请你帮他选出正确的一项。（   ）", "options": [{"key": "A", "text": "情不自禁（jīn）    启事", "right": false, "basis": "对应第②段「情不自禁」「新的______（启事/启示）」", "analysis": "读音对：「禁」读 jīn，是「承受、忍住」的意思（情不自禁＝抑制不住自己的感情）。但词语错：「启事」指为了说明某事而登在报刊上或贴在墙上的文字，如「招聘启事」，与「获得新的领悟」不合。"}, {"key": "B", "text": "情不自禁（jīn）    启示", "right": true, "basis": "对应第②段「某种真切的共鸣便悄然产生了」", "analysis": "读音对（jīn）；「启示」指启发提示，使人有所领悟，正与上文「共鸣悄然产生」「在寻常中获得新的……」相合。两项都对。"}, {"key": "C", "text": "情不自禁（jìn）    启事", "right": false, "basis": "对应第②段「你甚至会情不自禁地伸手」", "analysis": "读音错：「禁」在「情不自禁」中读 jīn，不读 jìn（jìn 是「禁止、禁令」）。词语也错，同 A 项。"}, {"key": "D", "text": "情不自禁（jìn）    启示", "right": false, "basis": "对应第②段「你甚至会情不自禁地伸手」", "analysis": "词语对，但读音错：「情不自禁」的「禁」读 jīn。只对一半，仍不能选。"}], "answer": "B", "analysis": "读音考「禁」的多音：jīn 是「忍住」，jìn 是「禁止」。词语考「启示／启事」：一个是「启发领悟」，一个是「公告文字」。两项都对的只有 B。", "approach": ["先定读音：「情不自禁」是「抑制不住感情」，取「忍住」义，读 jīn。", "再定词语：看上文「共鸣悄然产生」，是「有所领悟」，选「启示」。", "两项同时满足的只有一项，避免「对一半就选」。"], "pitfalls": ["把「情不自禁」读成 jìn", "把「启示」写成「启事」，两个词音同义不同"], "evidence": [{"para": "p2", "quote": "你甚至会情不自禁地伸手触摸书页上的那些文字", "note": "第②段：加点字所在句，「禁」是「忍住」义"}, {"para": "p2", "quote": "某种真切的共鸣便悄然产生了", "note": "第②段：既有「共鸣」，后文自然是获得「启示」（领悟），而非「启事」（公告）"}], "passage": "t1"}, {"no": 3, "kind": "词语理解", "score": 2, "difficulty": "易", "stem": "你想知道文段中“为它加冕”的意思。查《现代汉语词典》，“加冕”的解释为“某些国家的君主即位时所举行的仪式，把皇冠或王冠戴在君主头上”。根据词典释义及文段内容，下列对“为它加冕”的理解正确的一项是（   ）", "options": [{"key": "A", "text": "增加仪式感", "right": false, "basis": "对应第③段「只等你来为它加冕」", "analysis": "只抓住「加冕」是「仪式」这一层，把比喻义理解成了「办个仪式」，没读懂文段在说「美」。"}, {"key": "B", "text": "赋予事物以美", "right": true, "basis": "对应第③段「美就沉睡在你眼前的事物里」", "analysis": "「加冕」是把王冠戴到对象头上，使之尊贵；文段中「美沉睡在事物里」，等待人去「加冕」，即由人把美赋予事物、让美显形。词典义与语境义对得上。"}, {"key": "C", "text": "赋予更高的地位", "right": false, "basis": "对应词典义「君主即位」", "analysis": "这是「加冕」的字面义（提高地位），但文段落点在「美」而不是「地位」，属于只取词典义、不看语境。"}, {"key": "D", "text": "唤醒沉睡的世界", "right": false, "basis": "对应第④段「让这美丽的世界为你重新打开」", "analysis": "「唤醒」接近，但对象错了：加冕的对象是「眼前的事物」（那株白杨、书页上的文字），不是整个「世界」；且「唤醒」是第④段的意思，不是「加冕」。"}], "answer": "B", "analysis": "词典义是「戴王冠」，比喻义要顺着「美沉睡在事物里」推：把美「戴」到事物头上，就是赋予事物以美。A、C 停在字面，D 偷换了对象。", "approach": ["先抄下词典义的关键动作：把王冠戴到对象头上。", "回到句子找「它」指什么：指「眼前的事物」。", "把词典义代入语境：把「美」戴到事物头上 → 赋予事物以美。", "排除只取字面（A、C）和偷换对象（D）的选项。"], "pitfalls": ["只按词典义选「提高地位」", "把「唤醒世界」当成同义替换，忽略对象"], "evidence": [{"para": "p3", "quote": "原来，美就沉睡在你眼前的事物里，只等你来为它加冕", "note": "第③段：全题的依据句——美「沉睡」，等人「加冕」，即由人赋予"}], "passage": "t1"}, {"no": 4, "kind": "修辞·成语", "score": 2, "tag": "重点", "difficulty": "中", "stem": "你检查文段中的语句，发现画线句的修辞方法或加点成语使用不恰当的一项是（   ）", "options": [{"key": "A", "text": "第①句：树干上的椭圆形斑纹，看起来像一只只睁开的眼睛。", "right": true, "basis": "对应第①段画线句", "analysis": "「像……眼睛」是明喻，本体（斑纹）与喻体（眼睛）形状相似，贴切自然，没有问题。"}, {"key": "B", "text": "第②句：我专注学习的时候，你们总会忍不住地眉开眼笑。", "right": true, "basis": "对应第②段画线句", "analysis": "把树上的「眼睛」当作人来写——会「眉开眼笑」，是拟人；与上文「这可是真的眼睛呀」的儿童视角一致，恰当。"}, {"key": "C", "text": "第③句：一只，两只，三只……七只深浅不一的眸，花枝招展地嵌在树皮里。", "right": false, "basis": "对应第②段画线句（第③句）", "analysis": "「花枝招展」形容女子打扮得十分艳丽，只能用于人（多指女子），这里用来修饰嵌在树皮里的「眸」，对象不当。改为「错落有致」之类才通。"}, {"key": "D", "text": "第④句：随着树的生长，伤疤被岁月缓缓展平，最终成了凝视世界的窗。", "right": true, "basis": "对应第③段画线句", "analysis": "把「伤疤」比作「凝视世界的窗」，又以「凝视」赋予其人的动作，比喻与拟人兼有；与全篇「由伤疤到勋章」的升华方向一致，恰当。"}], "answer": "C", "analysis": "题干问「不恰当」，答案是 C。A、D 是比喻，B 是拟人，都贴切；C 项的「花枝招展」对象不当——成语只能用于人，不能修饰「眸」。", "approach": ["先逐句判断修辞：有「像」多为比喻，把物写成人多为拟人。", "再查成语的两个维度：意思对不对、对象合不合。", "「花枝招展」只用于女子打扮，勾出「对象不当」。", "注意题干问「不恰当」，别把正确项当答案。"], "pitfalls": ["看到「花枝招展」觉得「有文采」就放过", "把拟人误判成比喻，或反之", "忽略题干「不恰当」"], "evidence": [{"para": "p2", "quote": "七只深浅不一的眸，花枝招展地嵌在树皮里", "note": "第②段：成语误用处——「花枝招展」不能修饰「眸」"}, {"para": "p3", "quote": "最终成了凝视世界的窗", "note": "第③段：比喻＋拟人，恰当，可作为正面例子对比"}], "passage": "t2"}, {"no": 5, "kind": "仿写", "score": 2, "difficulty": "中", "stem": "请你根据语境，结合文段内容，在文段【甲】处仿写句子。", "answer_text": "示例：你的“眼睛”，是岁月馈赠的礼物。（或：你的“眼睛”，是时光写下的诗行。）", "points": ["句式一致：沿用「你的『眼睛』，是……的……」结构（1分）", "内容贴合：抓住「眼睛」＝伤疤／勋章这一物象，换一个新角度，不重复前两句（1分）"], "approach": ["**拆句式**：你的「眼睛」，是＋（谁）＋（做什么）＋的＋（名词）。", "**看前两句的落点**：第一句写「枯枝告别」——离去；第二句写「风雨刻在年轮」——磨砺。", "**换角度**：第三句可写「时间」「成长」「陪伴」，但不能再写「风雨」「枯枝」。", "**读一遍**：与前面构成排比，句末落在名词上，语气才收得住。"], "pitfalls": ["把「眼睛」换掉，写成「你的伤疤是……」", "三句意思重复，都写「风雨」", "只凑字数，句式不对（少了「是……的……」）"], "evidence": [{"para": "p4", "quote": "你的“眼睛”，是风雨刻在年轮上的勋章", "note": "第④段：仿写的句式样本，注意「是……的……」结构"}], "passage": "t2"}, {"no": 6, "kind": "语句衔接", "score": 2, "difficulty": "中", "stem": "小组同学在撰写文段末尾时，语句顺序不能确定。请你根据语境，将下列语句依次填入文末横线处，最恰当的一项是（   ）\n①放下笔的那一刻，“烟花”的清甜香气袭来。我侧脸望向同桌，也学着她的样子，“叭——叭——叭——”发出三声脆响。\n②“无数可能？”我脑子里的那些死结忽然松动了。\n③于是，我再次提笔，居然一气呵成！\n④我伸手握住苹果，指腹触到苹果的一道道纹路——它们从顶部出发，顺着浑圆的曲面自然延展，指向无数可能。", "options": [{"key": "A", "text": "④②③①", "right": true, "basis": "承接第③段末句「被封存在苹果里的烟花」", "analysis": "顺序合理：先「握住苹果」看纹路（④），再接「无数可能」的疑问与松动（②），然后「再次提笔」（③），最后「放下笔」闻香气、望向同桌（①）。由物到心到行动，收在同学情上。"}, {"key": "B", "text": "③④②①", "right": false, "basis": "第③句「再次提笔」", "analysis": "「再次提笔」之前还没有「看清纹路、想通可能」，缺了转折的依据；先写「一气呵成」再回头写看苹果，时间倒置。"}, {"key": "C", "text": "②③①④", "right": false, "basis": "第①句「放下笔的那一刻」", "analysis": "「无数可能」是苹果纹路引出的，②直接跟在「烟花呀」后面，指代落空；且④放在最后，与开头「握住苹果」的动作脱节。"}, {"key": "D", "text": "①③④②", "right": false, "basis": "第①句「放下笔的那一刻」", "analysis": "先「放下笔」再「再次提笔」，自相矛盾；②放句末，指代同样落空。"}], "answer": "A", "analysis": "排序看三处衔接：①「清甜香气」是结尾该有的余味；②「无数可能」必须紧跟④的「指向无数可能」；③「于是……再次提笔」要在想通之后。答案只能是 ④②③①。", "approach": ["先找代词：「无数可能」只出现在④，所以②必须紧跟④。", "再找动作链：握住苹果→想通→提笔→放下笔，四步有先后。", "最后看结尾：「香气袭来」「望向同桌」适合收束。", "排除含「③在④前」「①在③前」的选项。"], "pitfalls": ["只按「首先、然后」的时间感排，忽略代词照应", "把「放下笔」放在开头，与后文「再次提笔」矛盾"], "evidence": [{"para": "p3", "quote": "原来这是一束被封存在苹果里的烟花呀！", "note": "第③段：横线前一句，下文必须承接「烟花」这个喻体"}], "passage": "t3"}, {"no": 7, "type": "dictation", "kind": "名著常识", "score": 2, "difficulty": "易", "stem": "文段中的戏剧表演片段选自古代神话小说《西游记》，一般认为作者是明代的①________（作家姓名）。依据文段内容，依次判断“一位扮相清奇又秀气的人物”“另一个人物”分别是小说中的②________、③________。", "subs": [{"stem": "①作者：明代________（作家姓名）\n②“一位扮相清奇又秀气的人物”：《西游记》中的________\n③“另一个人物”：《西游记》中的________", "blanks": [{"label": "①", "prompt": "填作家姓名", "answer": "吴承恩", "hot": [{"c": "承", "wrong": "成"}]}, {"label": "②", "prompt": "填人物名号", "answer": "二郎神", "alt": ["杨戬", "二郎真君"]}, {"label": "③", "prompt": "填人物名号", "answer": "孙悟空", "alt": ["齐天大圣", "美猴王", "孙行者"]}]}], "approach": ["先由「水帘洞」「金箍棒」锁定：这是《西游记》第六回「小圣施威降大圣」。", "「领着众将」「手执三尖两刃枪」→ 二郎神；「将金箍棒掣起」→ 孙悟空。", "作者题是常见填空：吴承恩，明代，注意「承」字写法。"], "pitfalls": ["把「二郎神」写成「哪吒」（哪吒用火尖枪、风火轮）", "作者写成「罗贯中」「施耐庵」", "「承」写成「成」"], "evidence": [{"para": "p2", "quote": "一位扮相清奇又秀气的人物领着众将来到水帘洞外", "note": "第②段：「领着众将」＋赞语，指向二郎神"}, {"para": "p2", "quote": "另一个人物将金箍棒掣起", "note": "第②段：使金箍棒者即孙悟空"}], "passage": "t4"}, {"no": 8, "kind": "名著情节", "score": 2, "difficulty": "中", "stem": "《西游记》充满了儿童的游戏性与天真的童心。请你概述一段体现这一特点的故事情节。（上面文段中涉及的故事情节不在本题作答范围内，50字左右）", "answer_text": "示例：猪八戒偷吃人参果这一情节充满童心。八戒嘴馋，囫囵吞下果子，没尝出味道，吵着再要。师兄弟拌嘴打闹，趣味十足。", "points": ["情节明确：有一个完整、可辨认的情节（1分）", "扣住「游戏性／童心」：写出孩子气的举动或心理（1分）", "字数与表达：50 字左右，叙述清楚（语言分）"], "approach": ["**选情节**：避开「大闹天宫」「三打白骨精」「大战二郎神」这类文段已涉及的、也过于「正」的情节。", "**挑细节**：选那些「不像英雄」的孩子气瞬间——贪吃、逞强、赌气、恶作剧。", "**一句话说清**：谁＋做了什么傻事＋结果／趣味。", "**数一数字数**：50 字左右，超出太多会扣分。"], "pitfalls": ["写成「大闹天宫」，与文段重复且太宏大", "只写「很天真很有趣」，没有具体情节", "把情节写成人物介绍"], "evidence": [], "passage": "t4"}]}, {"id": "poetry", "title": "古代诗歌鉴赏", "passages": [{"id": "p5", "title": "次北固山下", "genre": "古代诗歌", "tag": "唐诗 · 五言律诗", "byline": "王湾", "kind": "poem", "numbered": false, "reading_tip": "**读法**：先看标题——「次」是停宿，说明这是旅途中的诗。再逐联扫一遍：写景（颔联、颈联）→ 抒情（尾联）。全诗的情感只有一个词：思乡。", "paragraphs": [{"id": "p1", "label": "首联", "text": "客路青山外，行舟绿水前。", "trans": "旅人前行的路延伸在青山之外，行船正行驶在绿水之前。"}, {"id": "p2", "label": "颔联", "text": "潮平两岸阔，风正一帆悬。", "trans": "潮水上涨，两岸之间的水面显得更加宽阔；顺风行船，一片白帆高高悬挂。"}, {"id": "p3", "label": "颈联", "text": "海日生残夜，江春入旧年。", "trans": "夜色将尽，一轮红日已从海上升起；旧年未过，江上已透出春天的气息。"}, {"id": "p4", "label": "尾联", "text": "乡书何处达，归雁洛阳边。", "trans": "寄往家乡的书信什么时候才能送到？希望北归的大雁把它捎到洛阳去。"}], "glosses": [{"term": "客路", "gloss": "旅人前行的路，暗示漂泊在外", "kind": "word"}, {"term": "潮平", "gloss": "潮水上涨，与岸齐平", "kind": "word"}, {"term": "风正", "gloss": "风顺且正，指顺风", "kind": "word"}, {"term": "残夜", "gloss": "夜将尽而未尽之时", "kind": "word"}, {"term": "乡书", "gloss": "家信", "kind": "word"}, {"term": "归雁", "gloss": "北归的大雁；古人以雁传书", "kind": "word"}], "notes": ["次：停宿。北固山：在今江苏镇江北，三面临江。", "「海日生残夜，江春入旧年」一联，唐人称赏，张说曾手题于政事堂。", "「归雁洛阳边」：诗人是洛阳人，故托雁传书。"], "thread": "客路（漂泊）→ 江景（开阔）→ 时序（新旧交替）→ 家书（思乡）：全诗笼罩思乡之情", "structure": [{"label": "首联·叙事点题", "paras": "首联", "text": "「客路」「行舟」交代旅途，「青山」「绿水」点出地点与季节感。"}, {"label": "颔联·写景壮阔", "paras": "颔联", "text": "「潮平」与「风正」互文见义，「阔」与「悬」一小一大，写出江面的开阔。"}, {"label": "颈联·景中含理", "paras": "颈联", "text": "「生」「入」二字把时序写活：夜未尽而日已生，年未过而春已来。"}, {"label": "尾联·抒情收束", "paras": "尾联", "text": "借「归雁」传书，把思乡之情落到具体动作上。"}], "approach": {"title": "古诗鉴赏 · 做题思路", "chips": ["看标题", "逐联标功能", "抓情感词", "回原句"], "items": [{"label": "先定基调", "text": "看标题的「次」（停宿）、首联的「客路」、尾联的「乡书」「归雁」——三个信号都指向「思乡」，全部选项都要用它检验。"}, {"label": "对偶题怎么答", "text": "三步：指出哪两个词相对（词性相同、意义相关／相反）→ 说这两句写了什么景 → 说这样写有什么效果（节奏、画面、意境）。"}, {"label": "炼字题怎么答", "text": "释字义 → 描画面 → 说情感。「生」「入」二字把「夜尽日出、旧年新春」写成主动到来的，最有张力。"}], "pitfalls": ["把「客路」理解成「客人走过的路」", "对偶题只写「对仗工整」，不说哪两个词相对", "把「海日生残夜」的「生」讲成「升起」就停住，忽略「新生」之意"]}}], "questions": [{"no": 9, "type": "dictation", "kind": "诗歌·内容理解", "score": 3, "difficulty": "易", "stem": "这是一首五言律诗。诗歌第一联写诗人乘舟，“客路”表明他①_______；诗歌最后一联的“②_______”字与第一联的“客”字遥相呼应，使全篇笼罩着③_______之情。", "subs": [{"stem": "①第一联「客路」表明诗人________\n②最后一联中与「客」字遥相呼应的一个字：________\n③全篇笼罩着________之情", "blanks": [{"label": "①", "prompt": "「客路」表明他……", "answer": "身在旅途", "alt": ["漂泊在外", "客居他乡", "远离家乡"]}, {"label": "②", "prompt": "填一个字", "answer": "归"}, {"label": "③", "prompt": "填情感", "answer": "思乡", "alt": ["思念家乡", "乡愁"]}]}], "approach": ["先圈「客路」：客＝客居、漂泊，所以是「身在旅途」。", "再找与「客」呼应的字：尾联「归雁」的「归」——客在外，雁归乡，一出一入，正好相对。", "最后定情感：有「乡书」「归雁」，只能是「思乡」。"], "pitfalls": ["「客路」答成「客人」「做客」", "第②空填「雁」或「乡」，不是「与客呼应」的那个字", "情感答成「孤独」「悲伤」，没有落到「思乡」"], "evidence": [{"para": "p1", "quote": "客路青山外", "note": "首联：「客路」点明诗人漂泊在外"}, {"para": "p4", "quote": "乡书何处达，归雁洛阳边", "note": "尾联：「归」与「客」呼应，落点是思乡"}]}, {"no": 10, "kind": "诗歌·语言赏析", "score": 3, "tag": "重点", "difficulty": "中", "stem": "请你从诗歌第二联和第三联中任选一联，结合诗句内容，体会上下句对偶的精妙。【能力提升】", "answer_text": "示例一（第二联）：诗句中“潮平”和“风正”、“两岸阔”和“一帆悬”相对，对仗工整，增强了语言的节奏。这一联写潮水上涨，与两岸齐平，显得江面更加宽广；风力正好，诗人乘船顺风疾行。诗人通过“风正一帆悬”这一小景，把平野开阔、大江直流、波平浪静等大景表现出来了。\n示例二（第三联）：诗句中“海日”和“江春”、“生残夜”和“入旧年”相对，对仗工整，增强了语言的节奏。这一联写夜还未消尽，红日已从海上升起；旧年未过，江上新春已来。诗人借时序的交替写时光匆匆，令人顿生思乡之情。", "points": ["指出相对的字词，说明词性、意义相对（1分）", "结合诗句说清上下句各写了什么（1分）", "点出效果：节奏／画面／以小景写大景／时序交替（1分）"], "approach": ["**先选联**：选自己讲得清的一联，第二联写景、第三联有理趣，各有可说。", "**点对仗**：找出成对的名词、形容词、动词，说明「词性相同、意义相关」。", "**译诗意**：用一句话说这两句写了什么，不要翻译成白话就完。", "**说效果**：第二联落在「以小景写大景」，第三联落在「时序交替、暗含思乡」。"], "pitfalls": ["只写「对仗工整，很有节奏」，没有具体字词", "把「潮平两岸阔」讲成「潮水平静」，忽略「平＝与岸齐」", "选第三联却只讲写景，不讲「新旧交替」的意味"], "evidence": [{"para": "p2", "quote": "潮平两岸阔，风正一帆悬", "note": "颔联：上下句以「潮平／风正」「两岸阔／一帆悬」相对"}, {"para": "p3", "quote": "海日生残夜，江春入旧年", "note": "颈联：以「海日／江春」「生残夜／入旧年」相对"}]}, {"no": 11, "type": "dictation", "kind": "默写·色彩", "score": 2, "difficulty": "易", "stem": "《次北固山下》借助“青”“绿”二字，将眼前之景真切地表现出来，把我们带入诗境，让我们感受到诗歌之美。其他古诗文中也有不少句子提及了色彩，如“①_______，②_______”。", "subs": [{"stem": "写出两句（或两小句）含有色彩词的古诗文：\n“①________，②________。”", "blanks": [{"label": "①", "prompt": "示例；其他含色彩词的诗句亦可", "answer": "两个黄鹂鸣翠柳", "hot": ["鹂"], "alt": ["碧玉妆成一树高", "绿树村边合", "青山横北郭"]}, {"label": "②", "prompt": "示例；须与上一句出自同一首诗", "answer": "一行白鹭上青天", "hot": [{"c": "鹭", "wrong": "露"}], "alt": ["万条垂下绿丝绦", "青山郭外斜", "白水绕东城"]}]}], "approach": ["**先想「色彩词」**：青、绿、白、黄、红、碧、苍、紫——诗句里带这类字就算。", "**两句要成对**：最好出自同一首诗，上下句连起来读才顺。", "**避开本卷已用的**：「客路青山外，行舟绿水前」是原诗，不能用来答本题。"], "pitfalls": ["两句出自不同的诗，前后不搭", "用了本诗「青」「绿」两句，等于没答", "「鹭」写成「露」，「鹂」写成「丽」"]}, {"no": 12, "type": "dictation", "kind": "默写·情景", "score": 3, "difficulty": "易", "stem": "古代诗歌具有情景交融特点。除《次北固山下》外，《闻王昌龄左迁龙标遥有此寄》中的“①_______，闻道龙标过五溪”，《天净沙·秋思》中的“②_______，③_______”，也都通过丰富又富有特征的景物营造了诗歌的氛围，传达了作者的情思。", "subs": [{"stem": "①《闻王昌龄左迁龙标遥有此寄》：________，闻道龙标过五溪。\n②③《天净沙·秋思》：________，________，古道西风瘦马。", "blanks": [{"label": "①", "prompt": "上句", "answer": "杨花落尽子规啼", "hot": [{"c": "啼", "wrong": "蹄"}]}, {"label": "②", "prompt": "第一句", "answer": "枯藤老树昏鸦", "hot": [{"c": "藤", "wrong": "滕"}, {"c": "鸦", "wrong": "鸭"}]}, {"label": "③", "prompt": "第二句", "answer": "小桥流水人家"}]}], "approach": ["**先定篇目**：①出自李白《闻王昌龄左迁龙标遥有此寄》，②③出自马致远《天净沙·秋思》。", "**按情景填**：①是「杨花」「子规」两个意象，②③是三个并列的景物短语。", "**写准易错字**：啼（不是蹄）、藤（不是滕）、鸦（不是鸭）。"], "pitfalls": ["《天净沙》三句顺序颠倒", "「杨花落尽」写成「杨花落净」", "「枯藤」写成「枯滕」"]}]}, {"id": "classical", "title": "文言文阅读", "passages": [{"id": "c1", "title": "《论语》三则", "genre": "文言文", "tag": "语录体 · 先秦", "byline": "《论语》", "reading_tip": "**读法**：三则各讲一个学习话题——第一则讲「习」，第二则讲「温故」，第三则讲「问与思」。先各用四个字概括，再看第13、14、15题考的是哪一则。", "paragraphs": [{"id": "p1", "label": "其一", "text": "子曰：“学而时习之，不亦说乎？”（《学而》）", "trans": "孔子说：“学习了知识然后按时温习它，不也是很愉快的吗？”"}, {"id": "p2", "label": "其二", "text": "子曰：“温故而知新，可以为师矣。”（《为政》）", "trans": "孔子说：“温习旧的知识，从而得到新的理解和体会，就可以做老师了。”"}, {"id": "p3", "label": "其三", "text": "子夏曰：“博学而笃志，切问而近思，仁在其中矣。”（《子张》）", "trans": "子夏说：“广泛地学习并且志向坚定，恳切地发问求教，多思考当前的事情，仁德就在其中了。”"}], "glosses": [{"term": "说", "gloss": "通「悦」，愉快", "kind": "char"}, {"term": "时习", "gloss": "时：按时；习：温习、实习", "kind": "word"}, {"term": "温故", "gloss": "故：旧的知识", "kind": "word"}, {"term": "笃志", "gloss": "志向坚定", "kind": "word"}, {"term": "切问", "gloss": "恳切地发问求教", "kind": "word"}, {"term": "近思", "gloss": "思考当前的事情", "kind": "word"}], "notes": ["「说」是通假字，读 yuè，同「悦」。", "三则分别出自《学而》《为政》《子张》，注意书名号内的篇名不要写错。"], "structure": [{"label": "其一：学而时习", "paras": "其一", "text": "讲「习」——学了要按时温习，温习中有乐趣。"}, {"label": "其二：温故知新", "paras": "其二", "text": "讲「温故」——旧知里能长出新解，才算真学问。"}, {"label": "其三：博学笃志", "paras": "其三", "text": "讲「问」与「思」——广泛学、坚定志、恳切问、就近思。"}], "approach": {"title": "文言文 · 做题思路", "chips": ["先读注释", "再对译", "后归类"], "items": [{"label": "一词多义题", "text": "先把词典义项逐个代回原句读一遍，通顺的留下；再比较几处的差别（「时」在「学而时习之」是「按时」，在「元方时年七岁」是「当时」）。"}, {"label": "词义辨析题", "text": "「故」有「原因、变故、故意、旧的」几义，先看成语本身的意思，再对照「温故」的「旧的知识」。"}, {"label": "材料探究题", "text": "两步：先从三则里挑出两种「学习方法」（不是学习态度），再回材料找顾炎武的相应举动，一一对应。"}], "pitfalls": ["把「说」读成 shuō", "「温故」的「故」解释成「原因」", "探究题只抄材料，不点出对应的是哪一则"]}}, {"id": "c2", "title": "顾炎武游学（材料）", "genre": "文言文", "tag": "史传 · 清代", "byline": "取材于全祖望《亭林先生神道表》", "numbered": false, "reading_tip": "**读法**：这段只有一件事——顾炎武走到哪里，书就带到哪里，听到的与书上不合就翻书核对。抓住「询」「对勘」「默诵」「熟复」四个动作，第15题就齐了。", "paragraphs": [{"id": "p1", "text": "凡先生（顾炎武）之游，以二马三骡载书自随。所至厄蹇，即呼老兵退卒询其曲折。或与平日所闻不合，则即坊肆中发书而对勘之。或径行平原大野，无足留意，则于鞍上默诵诸经注疏。偶有遗忘，则即坊肆中发书而熟复之。", "trans": "大凡先生（顾炎武）外出游历，都用两匹马、三头骡子载着书跟随着自己。到了险要的关口，就叫来老兵或退伍的士兵，询问关口上的详细情况。有时（听到的）与自己平日所听说的不相合，就到店铺中打开书本核对校订。有时径直走在平原旷野上，没有值得留意的东西，就在马鞍上默默背诵各种经书的注疏。偶尔有遗忘的地方，就到店铺中打开书本反复温习。"}], "glosses": [{"term": "自随", "gloss": "跟随自己", "kind": "word"}, {"term": "厄蹇", "gloss": "险要的关口", "kind": "word"}, {"term": "曲折", "gloss": "这里指关口上的详细情况", "kind": "word"}, {"term": "坊肆", "gloss": "店铺", "kind": "word"}, {"term": "对勘", "gloss": "核对校订", "kind": "word"}, {"term": "注疏", "gloss": "注释", "kind": "word"}, {"term": "无足", "gloss": "足：值得。无足：不值得", "kind": "word"}, {"term": "熟", "gloss": "反复；「熟复」即反复温习", "kind": "char"}], "structure": [{"label": "总起", "paras": "首句", "text": "「以二马三骡载书自随」——一句话写出他游与学的合一。"}, {"label": "问", "paras": "「所至厄蹇……询其曲折」", "text": "每到险要处就向老兵、退卒请教——对应「切问」。"}, {"label": "校", "paras": "「或与平日所闻不合……」", "text": "所闻与所知不合，就翻书核对——对应「温故而知新」。"}, {"label": "诵", "paras": "「或径行平原大野……」", "text": "路上默诵经书注疏，遗忘就反复温习——对应「学而时习之」。"}]}], "questions": [{"no": 13, "type": "dictation", "kind": "文言·一词多义", "score": 3, "difficulty": "中", "stem": "借助工具书，请你推断语句中“时”的词义，选择相应的义项序号，完成“一词多义积累卡”", "subs": [{"stem": "义项：❶季，季节。❷时间，光阴。❸按时。❹当时，那时。❺时常，时时\n（1）学而时习之：_______\n（2）元方时年七岁：_______\n（3）年与时驰：_______", "blanks": [{"label": "（1）", "prompt": "填义项序号", "answer": "③"}, {"label": "（2）", "prompt": "填义项序号", "answer": "④"}, {"label": "（3）", "prompt": "填义项序号", "answer": "②"}]}], "approach": ["**代回原句**：「学而时习之」＝学了然后按（时）温习 → ③按时。", "**看语法位置**：「元方时年七岁」中的「时」修饰「年七岁」，是「当时」 → ④。", "**联系成语**：「年与时驰」＝年华随着时间飞逝，「时」即「时间」 → ②。", "**排除法**：❺「时常」放进去读一读，都不如上面三个顺。"], "pitfalls": ["把「学而时习之」的「时」理解成「时常」", "「元方时年七岁」答成「时间」", "只写汉字不写序号（题目要求填序号）"], "evidence": [{"para": "p1", "quote": "学而时习之", "note": "其一：「时」＝按时，故选 ③"}]}, {"no": 14, "kind": "文言·词义辨析", "score": 2, "difficulty": "中", "stem": "“温故而知新”中“故”与下列词语中加点的“故”，意思相同的一项是（   ）", "options": [{"key": "A", "text": "无缘无故", "right": false, "basis": "「故」＝原因、缘故", "analysis": "「无缘无故」的「故」是「原因、缘故」，与「旧的知识」不同。"}, {"key": "B", "text": "重大变故", "right": false, "basis": "「故」＝变故、事故", "analysis": "「变故」指意外发生的事，「故」是「事故、变故」，不同。"}, {"key": "C", "text": "明知故犯", "right": false, "basis": "「故」＝故意", "analysis": "「明知故犯」的「故」是「故意、有意」，不同。"}, {"key": "D", "text": "吐故纳新", "right": true, "basis": "「故」＝旧的（与「新」相对）", "analysis": "「吐故纳新」原指呼吸时吐出浊气、吸进新鲜空气，「故」是「旧的」，与「温故」的「旧的知识」同义。且「故／新」对举，正合「温故知新」。"}], "answer": "D", "analysis": "「温故而知新」的「故」是「旧的（知识）」，与「新」相对。四个选项里只有「吐故纳新」的「故」也是「旧的」；A 是原因，B 是变故，C 是故意。", "approach": ["先定本义：「温故」与「知新」对举，「故」＝旧的。", "再逐个解释成语中「故」的意思：原因／变故／故意／旧的。", "找同义项，同时验证「故／新」是否对举——对举往往提示词义相反。"], "pitfalls": ["受「明知故犯」影响，以为「故」都指「故意」", "不解释成语整体，只凭语感选"], "evidence": [{"para": "p2", "quote": "温故而知新", "note": "其二：「故」与「新」对举，是「旧的知识」"}]}, {"no": 15, "passage": "c2", "kind": "文言·材料探究", "score": 4, "tag": "重点", "difficulty": "难", "stem": "上面三则《论语》论述了多种学习方法。请你选择其中两种，结合下面的材料，简要说明这些学习方法在顾炎武身上是如何体现的。", "answer_text": "示例：顾炎武每到险要关口，就向他人询问求教。所听到的情况若与他知道的有所不同时，他便打开书本核对校订。他这种恳切地向他人发问求教、思考问题的方法体现了“切问而近思”。偶尔发现有遗忘的内容，他就会打开书本仔细复习，他这种时常温习的习惯，体现了“学而时习之”。", "points": ["方法一：点出《论语》中的学习方法（1分）＋材料中对应的举动（1分）", "方法二：点出《论语》中的学习方法（1分）＋材料中对应的举动（1分）", "表述：两种方法不能重复，须「方法—举动」一一对应"], "approach": ["**先列方法**：三则给了「学而时习之」「温故而知新」「博学而笃志，切问而近思」，选自己讲得清的两个。", "**再找举动**：材料里「询其曲折」＝问；「发书对勘」＝核对旧知；「默诵」「熟复」＝温习。", "**一一配对**：切问近思 ← 询其曲折；学而时习之 ← 默诵、熟复；温故而知新 ← 发书对勘。", "**按「方法＋材料」两句一组写**，先说方法，再举举动，最后一句收住。"], "pitfalls": ["只抄材料，不点出对应哪一则", "把「学习态度」（如勤奋）当成「学习方法」", "两种方法都选「温故」，重复"], "evidence": [{"para": "p1", "quote": "即呼老兵退卒询其曲折", "note": "「询问」对应「切问而近思」"}, {"para": "p1", "quote": "则即坊肆中发书而对勘之", "note": "「核对校订」对应「温故而知新」"}, {"para": "p1", "quote": "则于鞍上默诵诸经注疏", "note": "「默诵」对应「学而时习之」"}]}]}, {"id": "reading", "title": "名著阅读", "passages": [{"id": "r1", "title": "阅读方法", "genre": "材料·说明", "tag": "学习支架", "numbered": false, "paragraphs": [{"id": "p1", "text": "精读指向细腻的感受、透彻的理解和广泛的联想；略读就是粗略地阅读，以粗知大意，观其大略；浏览则是快速地扫视、有意地跳读，以抓住关键信息，求得更高的阅读效率。"}], "structure": [{"label": "精读", "paras": "材料", "text": "细腻的感受、透彻的理解、广泛的联想——用于读最要紧的篇目。"}, {"label": "略读", "paras": "材料", "text": "粗知大意，观其大略——用于读次要篇目。"}, {"label": "浏览", "paras": "材料", "text": "快速扫视、有意跳读，抓关键信息——用于了解全书框架。"}]}], "questions": [{"no": 16, "kind": "名著·阅读方法", "score": 5, "tag": "重点", "difficulty": "中", "stem": "读一本书，我们会根据兴趣或读书目的的不同，采用精读、略读或浏览的方法。请结合《朝花夕拾》说说你是如何进行整本书阅读的。（100字左右）", "answer_text": "示例：我读《朝花夕拾》时将浏览、精读和略读相结合。我先浏览目录、小引，了解背景和作者初衷；再精读我感兴趣的《藤野先生》，了解到“讲义事件”和“幻灯片事件”，理解了鲁迅弃医从文的原因；而对不感兴趣的《无常》进行略读。", "points": ["方法明确：点出所用的阅读方法（浏览／精读／略读，至少两种）（2分）", "结合书目：落到《朝花夕拾》的具体篇目或内容（2分）", "次序清楚：说清先做什么、再做什么，100 字左右（1分）"], "approach": ["**先定结构**：「先浏览（了解全书）→ 再精读（选最感兴趣的）→ 其余略读」，三步最稳。", "**落到篇目**：精读要举篇名，如《藤野先生》《从百草园到三味书屋》《阿长与〈山海经〉》。", "**说清理由**：为什么精读这一篇（兴趣／考试重点／能看出鲁迅的思想变化）。", "**控字数**：100 字左右，三段各一句即可。"], "pitfalls": ["只写「我读了《朝花夕拾》」，没有方法", "三种方法都提一句，但没有任何篇目", "把「精读」和「略读」的定义抄一遍，不结合自己的读法"], "evidence": [{"para": "p1", "quote": "浏览则是快速地扫视、有意地跳读，以抓住关键信息", "note": "材料：方法定义是答题的落点，答案要写出「什么方法＋读什么」"}]}]}, {"id": "writing", "title": "写作", "passages": [], "questions": [{"no": 17, "type": "writing", "kind": "写作·家庭生活", "score": 40, "tag": "重点", "stem": "按要求写作。（40分）", "material": "家庭生活充满了酸甜苦辣。《秋天的怀念》追忆了母亲去世前，史铁生与她相处的时光；《散步》记叙了一家人散步的美好和谐；《咏雪》写了谢太傅与家中小辈在大雪日雅集这一乐事……请选择家庭生活中的一个场景，讲述你与亲人之间的相处，表达自己的真情实感，写一篇作文，题目自拟。文体不限，诗歌除外。", "requirements": "要求：将作文题目写在答题卡上，作文内容积极向上，不少于500字，不出现真实的学校名称、师生姓名等。", "writing": {"analysis": {"summary": "材料指向「家庭生活场景」：不是宏大事件，而是日常可感的一瞬——围坐吃饭、学做一道菜、共度节日、生病照料、一次谈心。写作对象限定为与亲人（父母、祖辈、兄弟姐妹）的「相处」，必须有互动（语言、动作、情绪），不能只写「家人很爱我」。", "angles": [{"label": "角度一：一顿饭里的家风", "text": "从备菜、夹菜、闲聊的琐碎里，看出一个家的规矩与温度。", "level": "较深"}, {"label": "角度二：一次摩擦后的和解", "text": "写「酸」与「辣」——争执、沉默、道歉，落到理解与包容，最贴合「酸甜苦辣」。", "level": "稳妥"}, {"label": "角度三：节日里的分工协作", "text": "贴春联、包饺子、守岁，画面感强，初一学生容易写具体。", "level": "稳妥"}], "traps": ["只写「家人对我很好」，没有一个完整的场景", "把作文写成「家庭介绍」或「亲情议论」，缺叙述", "为求感人编造亲人重病、去世，细节失真反而扣分", "题目自拟却忘写题目"]}, "structure": [{"part": "开头", "words": "约 80 字", "text": "交代时间、环境、人物，一句话引出场景（如「我家的年，总是从这一团面开始的」）。"}, {"part": "主体一", "words": "约 200 字", "text": "场景展开：谁在做什么，动作、语言、神态，写出一两个具体细节。"}, {"part": "主体二", "words": "约 200 字", "text": "写出「酸」或「辣」：自己的笨拙、失误、争执，或一个意外，让场景有波折。"}, {"part": "结尾", "words": "约 70 字", "text": "收束感悟，回扣题目，不要说教。"}], "materials": [{"title": "餐桌上的日常", "text": "妈妈按我的口味备菜，爸爸聊学校的趣事，奶奶总把最好吃的夹到我碗里，昏黄灯光下满桌笑声。", "use": "写「温暖在日常」，适合开头或主体铺垫"}, {"title": "和爷爷学养花", "text": "浇水、施肥、修剪枝叶，我笨手笨脚弄倒花盆，爷爷没有责备，笑着和我一起收拾。", "use": "写「长辈的耐心与陪伴」，可落在「传承」"}, {"title": "深夜发烧", "text": "妈妈摸额头找药，爸爸冒雨去买退热贴，两人轮流守在床边，一夜未眠。", "use": "写「照料与守护」，注意细节真实，不要夸张"}, {"title": "春节包饺子", "text": "爸爸擀皮，妈妈包馅，我和弟弟学着捏，饺子歪歪扭扭，全家笑得前仰后合。", "use": "写「团圆与欢乐」，画面感最强"}], "openings": [{"type": "场景切入式", "text": "除夕的下午，厨房里腾起一层白汽，案板上的面团被妈妈揉得发亮——我家的年，总是从这一团面开始的。"}, {"type": "对比式", "text": "我家的饭桌很少有沉默的时候：爸爸讲学校的趣事，妈妈嫌他夸张，奶奶只顾往我碗里夹菜。直到那个晚上，我才发现这些声音有多重要。"}], "endings": [{"type": "回扣式", "text": "那盘歪歪扭扭的饺子端上桌时，我忽然明白：所谓年味，不过是一家人围在一处，各做各的一份事，又一齐笑出声来。"}, {"type": "升华式", "text": "后来我吃过许多更精致的饺子，却再没有哪一盘，比那个冬天我们捏坏的那些更香。"}], "model": {"title": "团圆年味里的欢喜", "score": "参考答案范文", "excerpt": false, "paragraphs": [{"text": "春节清晨，阳光透过窗户洒进屋里，空气中飘着淡淡的墨香和饺子馅的鲜香——我家正忙着贴春联、包饺子，藏着最热闹的团圆年味。", "comment": "**开篇点题**：时间、环境、事件三句话交代清楚，「藏着最热闹的团圆年味」直接亮出题眼。"}, {"text": "爸爸早已把春联铺在桌上，蘸好鲜红的墨汁，一笔一划地写着祝福。我和弟弟踮着脚尖围观，看着一个个遒劲有力的大字在纸上绽放，心里满是欢喜。贴春联时，爸爸搬来小板凳，我扶着春联，弟弟负责递胶水，一家人分工协作，不一会儿，红彤彤的春联就贴在了门框上，瞬间添满了年的气息。", "comment": "**细节写人**：「踮着脚尖围观」「搬来小板凳」「递胶水」，一家人的分工在一串动作里出来，没有空喊「其乐融融」。"}, {"text": "春联贴完，妈妈早已把饺子馅和好、面团揉匀，案板上摆得整整齐齐。爸爸挽起袖子，拿起面团，熟练地搓圆、压扁，擀面杖在他手中翻飞，一个个厚薄均匀的饺子皮就诞生了。妈妈拿起饺子皮，舀一勺鲜香的馅料，指尖一捏一折，一只饱满圆润的饺子就做好了，像一个个胖乎乎的小元宝。", "comment": "**过渡自然**：由贴春联转到包饺子，用「妈妈早已把饺子馅和好」承接，时间线连贯；「翻飞」「一捏一折」写出熟练。"}, {"text": "我和弟弟看得心痒，也吵着要学。我拿起饺子皮，小心翼翼地舀了一勺馅，可馅料像个调皮的小娃娃，要么太多溢出来，要么太少撑不起形状。我使劲捏着饺子皮，却把它捏得皱巴巴的，歪歪扭扭地站不住，活像个“小歪瓜”。弟弟更可爱，他把饺子皮揉成一团，胡乱包了些馅，捏成了一个圆滚滚的小团子，逗得大家哈哈大笑。", "comment": "**全文最可信的一段**：笨拙处写出「酸」与「甜」。「小歪瓜」「小团子」两个比喻带着孩子气。讲评可追问：为什么单写弟弟的「小团子」？——因为要写「全家」，不能只写自己。"}, {"text": "爸爸笑着手把手教我，妈妈耐心地纠正弟弟的动作。我们俩笨手笨脚地尝试着，虽然包出的饺子五花八门，有的扁扁的，有的歪歪的，有的甚至还会“露馅”，但全家人都笑得前仰后合，屋里满是欢声笑语。", "comment": "**由点到面**：从两个人的笨拙推到全家人的笑，「前仰后合」收住场面，不拖沓。"}, {"text": "锅里的水烧开了，妈妈把我们包的饺子一个个放进锅里，饺子在水中翻滚，渐渐变得晶莹剔透。不一会儿，热气腾腾的饺子端上桌，咬一口，鲜香四溢，暖到心底。", "comment": "**感官描写**：从视觉转到味觉，为结尾的感悟铺路；「暖到心底」是情绪上的转折点。"}, {"text": "看着桌上的饺子、门上的春联，看着身边笑得眉眼弯弯的家人，我忽然懂得，春节最动人的不是美食，而是一家人相伴的团圆，是分工协作的欢喜，是藏在琐碎日常里的温暖。", "comment": "**议论升华**：由「美食」转到「相伴」，落到「欢喜」，正面回应题目。注意：三个「是」构成排比，但略长，可删一个。"}, {"text": "这份团圆的欢喜，就是春节最美的味道，永远留在我心底。", "comment": "**结尾回扣**：一句话收束，扣住标题。讲评点：结尾偏直白，可启发学生换一个更含蓄的说法（如「后来吃到再精致的饺子，也总觉得少了一点什么」）。"}]}, "rubric": [{"dim": "内容", "max": 20, "desc": "场景具体，与亲人相处的过程完整，有细节、有波折，情感真实；切合「家庭生活场景」。"}, {"dim": "语言", "max": 15, "desc": "语言通顺，有动作、语言、神态等描写；有 1—2 处生动的比喻或排比。"}, {"dim": "结构", "max": 5, "desc": "开头入题快，中间有层次，结尾回扣题目；题目自拟且写在答题卡上。"}]}}]}]};
+(function(){
+'use strict';
+const E=EXAM;
+if(!E){document.body.innerHTML='<p style="padding:2em">未注入试卷数据：请用 scripts/build_courseware.py 生成课件。</p>';return;}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const CN='①②③④⑤⑥⑦⑧⑨⑩';
+
+/* ---------- 规范化数据 ---------- */
+const PK={};
+E.meta=E.meta||{};
+E.sections.forEach((s,i)=>{
+  s.id=s.id||'s'+(i+1); s.passages=s.passages||[]; s.questions=s.questions||[];
+  s.passages.forEach((p,j)=>{
+    p.id=p.id||s.id+'-t'+(j+1);
+    (p.paragraphs||[]).forEach((pp,k)=>{pp.id=pp.id||'p'+(k+1);pp.key=p.id+'/'+pp.id;PK[pp.key]=pp.text;});
+  });
+  s.questions.forEach((q,j)=>{
+    q.no=q.no==null?j+1:q.no; q.id=q.id||s.id+'-q'+q.no; q.score=q.score||0;
+    if(!q.type) q.type=q.options?'choice':q.subs?'dictation':q.writing?'writing':'subjective';
+  });
+});
+
+const state={mode:'teacher',si:0,qi:0,view:'single',leftTab:'text',reveal:false,revealQ:{},submitted:{},locate:{},annotate:false,fs:1,
+ pick:{},text:{},dict:{},subRev:{},subIdx:{},openTrans:{},userMarks:{},wtab:{},theme:0,timer:{run:false,sec:0,h:null},drawn:{},bannerOff:false,scrollLoc:false};
+const sec=()=>E.sections[state.si], curQ=()=>sec().questions[state.qi];
+const passageOf=q=>{const s=sec();return s.passages.find(p=>p.id===(q&&q.passage))||s.passages[0]};
+const revealed=q=>(state.mode==='teacher'&&state.reveal)||!!state.revealQ[q.id];
+const ansSet=q=>String(q.answer||'').toUpperCase().replace(/[^A-Z]/g,'').split('');
+
+/* ---------- 判分 ---------- */
+const PUNCT=/[\s，。、；：！？“”‘’《》（）()\[\]【】,.;:!?"'—…·\-_]/g;
+const normalize=s=>String(s||'').replace(PUNCT,'');
+function lcsMask(a,b){
+  const n=a.length,m=b.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const ma=new Array(n).fill(false),mb=new Array(m).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){ma[i]=mb[j]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+  return [ma,mb];
+}
+const blankOK=(b,v)=>{const x=normalize(v);return x&&(x===normalize(b.answer)||(b.alt||[]).some(a=>normalize(a)===x))};
+function scoreInfo(){
+  let got=0,judged=0,total=0;
+  E.sections.forEach(s=>s.questions.forEach(q=>{
+    total+=q.score;
+    if(q.type==='choice'&&state.submitted[q.id]){
+      judged+=q.score;const a=ansSet(q),p=state.pick[q.id]||[];
+      if(p.length===a.length&&a.every(k=>p.includes(k)))got+=q.score;
+      else if(a.length>1&&p.length&&p.every(k=>a.includes(k)))got+=Math.floor(q.score/2);
+    }
+    if(q.type==='dictation'){
+      const n=(q.subs||[]).reduce((t,x)=>t+x.blanks.length,0)||1,per=q.score/n;
+      (q.subs||[]).forEach((sub,si)=>{if(!state.subRev[q.id+'.'+si])return;
+        sub.blanks.forEach((b,bi)=>{judged+=per;if(blankOK(b,state.dict[q.id+'.'+si+'.'+bi]))got+=per})});
+    }
+  }));
+  const r=x=>Math.round(x*10)/10;return {got:r(got),judged:r(judged),total:r(total)};
+}
+
+/* ---------- 原文标记 ---------- */
+function buildMarks(pp,ctx){
+  const acc=[],free=(s,e)=>acc.every(m=>e<=m.s||s>=m.e);
+  const add=(s,e,cls,attrs)=>{if(free(s,e))acc.push({s,e,cls,attrs})};
+  (ctx.evidence||[]).forEach(ev=>{
+    if(ev.para&&ev.para!==pp.id)return;const k=pp.text.indexOf(ev.quote);
+    if(k>=0)add(k,k+ev.quote.length,'loc','');
+  });
+  (state.userMarks[pp.key]||[]).forEach(t=>{const k=pp.text.indexOf(t);if(k>=0)add(k,k+t.length,'um','title="双击取消标注"')});
+  (ctx.glosses||[]).forEach(g=>{let from=0;
+    for(;;){const k=pp.text.indexOf(g.term,from);if(k<0)break;add(k,k+g.term.length,'gl '+(g.kind==='char'?'char':'word'),'data-g="'+esc(g.gloss)+'"');from=k+g.term.length}});
+  return acc;
+}
+function markedHTML(text,marks){
+  marks.sort((a,b)=>a.s-b.s);let out='',i=0;
+  marks.forEach(m=>{if(m.s<i)return;out+=esc(text.slice(i,m.s))+'<span class="'+m.cls+'" '+m.attrs+'>'+esc(text.slice(m.s,m.e))+'</span>';i=m.e});
+  return out+esc(text.slice(i));
+}
+function evidenceCtx(p){
+  return sec().questions.filter(q=>state.locate[q.id]&&passageOf(q)===p).flatMap(q=>q.evidence||[]);
+}
+function paraHTML(p,pp,idx){
+  const body=markedHTML(pp.text,buildMarks(pp,{evidence:evidenceCtx(p),glosses:p.glosses}));
+  const num=p.numbered===false?'':'<i class="pn">'+esc(pp.label||idx+1)+'</i>';
+  const tb=pp.trans?'<button class="tbtn" data-act="trans" data-k="'+esc(pp.key)+'">译</button>':'';
+  const tr=pp.trans&&state.openTrans[pp.key]?'<div class="trans">'+md(pp.trans)+'</div>':'';
+  return '<div class="para" data-pk="'+esc(pp.key)+'">'+num+'<span class="pt">'+body+'</span>'+tb+tr+'</div>';
+}
+
+/* ---------- 左栏 ---------- */
+function renderLeft(){
+  const el=$('#left'),keep=el.scrollTop,s=sec(),q=curQ();let h='';
+  $('.cols').classList.remove('solo');
+  if(s.type==='dictation'||(q&&q.type==='dictation'&&!s.passages.length)){
+    h='<div class="lcard"><div class="ltabs"><button class="on">'+esc(s.title)+' · 全题</button></div><div class="lbody">';
+    s.questions.forEach((qq,qi)=>{
+      h+='<div style="margin-bottom:10px"><div class="chips"><b>第 '+qq.no+' 题</b><span class="chip">'+esc(qq.kind||'默写')+'</span><span class="chip amber">'+qq.score+' 分</span></div>';
+      (qq.subs||[]).forEach((sub,si)=>{
+        const on=qi===state.qi&&(state.subIdx[qq.id]||0)===si;
+        h+='<div class="ovl'+(on?' on':'')+'" data-act="subjump" data-i="'+qi+'" data-s="'+si+'"><b>'+(si+1)+'</b><span>'+esc(String(sub.stem).replace(/\n/g,' '))+'</span></div>';
+      });
+      h+='</div>';
+    });
+    el.innerHTML=h+'</div></div>';el.scrollTop=keep;return;
+  }
+  if(q&&q.type==='writing'){
+    h='<div class="lcard"><div class="ltabs"><button class="on">作文题 · 材料</button></div><div class="lbody"><div class="chips"><span class="chip" style="background:var(--head);color:#fff">第 '+q.no+' 题</span><span class="chip">写作</span><span class="chip amber">'+q.score+' 分</span></div>'
+     +'<div class="stem">'+md(q.stem)+'</div>'
+     +(q.material?'<div class="tipbox" style="color:var(--ink);font-size:.95em;line-height:2">'+md(q.material)+'</div>':'')
+     +(q.requirements?'<div class="tipbox">'+md(q.requirements)+'</div>':'')+'</div></div>';
+    el.innerHTML=h;el.scrollTop=keep;return;
+  }
+  const p=passageOf(q);
+  if(!p){$('.cols').classList.add('solo');el.innerHTML='';return;}
+  const hasTrans=(p.paragraphs||[]).some(x=>x.trans),stuLock=state.mode==='student'&&!(q&&revealed(q));
+  const tabs=[['text','原文']];
+  if(hasTrans)tabs.push(['trans','对照译文']);
+  if(p.structure&&!stuLock)tabs.push(['struct','结构脉络']);
+  if(p.approach&&!stuLock)tabs.push(['approach','做题思路']);
+  if(!tabs.some(t=>t[0]===state.leftTab))state.leftTab='text';
+  h='<div class="lcard"><div class="ltabs">'+tabs.map(t=>'<button class="'+(state.leftTab===t[0]?'on':'')+'" data-act="ltab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div class="lbody">';
+  h+='<div class="chips">'+(p.genre?'<span class="chip">'+esc(p.genre)+'</span>':'')+(p.tag?'<span class="chip">'+esc(p.tag)+'</span>':'')+'</div>';
+  h+='<div class="ptitle">'+esc(p.title||'')+'</div>'+(p.byline?'<div class="byline">'+esc(p.byline)+'</div>':'');
+  if(state.leftTab==='text'){
+    if(p.reading_tip)h+='<div class="tipbox">'+md(p.reading_tip)+'</div>';
+    if((p.glosses||[]).length)h+='<div class="legend"><b>点词看释义</b><span>字：单字词 · 虚线</span><span>词：双音词 · 点线</span><span>点击划线处查看</span></div>';
+    (p.paragraphs||[]).forEach((pp,i)=>{h+=paraHTML(p,pp,i)});
+  }else if(state.leftTab==='trans'){
+    h+='<table class="ptable">';
+    (p.paragraphs||[]).forEach((pp,i)=>{
+      if(!pp.trans)return;
+      h+='<tr><td><small>'+esc(pp.label?'原文 · '+pp.label:(p.kind==='poem'?'原句 · 第'+(i+1)+'句':'原文 · 第'+(i+1)+'段'))+'</small>'+esc(pp.text)+'</td><td><small>译文</small>'+md(pp.trans)+'</td></tr>';
+    });
+    h+='</table>';
+    if((p.notes||[]).length)h+='<div class="notes">'+p.notes.map((n,i)=>CN[i]+' '+esc(n)).join('<br>')+'</div>';
+  }else if(state.leftTab==='struct'){
+    if(p.thread)h+='<div class="thread"><b>主线</b>　'+md(p.thread)+'</div>';
+    h+='<div class="flow">'+(p.structure||[]).map(x=>'<div class="step"><b>'+esc(x.label)+'</b>'+(x.paras?'　<small>'+esc(x.paras)+'</small>':'')+'<div>'+md(x.text)+'</div></div>').join('')+'</div>';
+  }else if(state.leftTab==='approach'){
+    const a=p.approach||{};
+    h+='<div class="appr"><h3>'+esc(a.title||'做题思路')+'</h3>'+((a.chips||[]).length?'<div class="chips">'+a.chips.map(c=>'<span class="chip">'+esc(c)+'</span>').join('')+'</div>':'')
+      +'<dl>'+(a.items||[]).map(i=>'<dt>'+esc(i.label)+'</dt><dd>'+md(i.text)+'</dd>').join('')+'</dl>'
+      +((a.pitfalls||[]).length?'<div class="warn"><b>常见误区</b>　'+a.pitfalls.map(md).join('　·　')+'</div>':'')+'</div>';
+  }
+  el.innerHTML=h+'</div></div>';el.scrollTop=keep;
+  if(state.scrollLoc){state.scrollLoc=false;const m=el.querySelector('.loc');if(m)setTimeout(()=>m.scrollIntoView({block:'center',behavior:'smooth'}),30)}
+}
+
+/* ---------- 右栏 ---------- */
+function qCard(q){
+  const rev=revealed(q);let h='<div class="rcard" id="qc-'+esc(q.id)+'">';
+  h+='<div class="qhead"><span class="no">第 '+q.no+' 题</span>'+(q.kind?'<span class="chip">'+esc(q.kind)+'</span>':'')+'<span class="chip amber">'+q.score+' 分</span>'
+    +(q.approach?'<span class="chip">技巧·模板</span>':'')+(q.tag?'<span class="chip red">'+esc(q.tag)+'</span>':'')+(q.difficulty?'<span class="diff">难度 · '+esc(q.difficulty)+'</span>':'')+'</div>';
+  if(q.type!=='writing')h+='<div class="stem">'+md(q.stem)+'</div>';
+  if(q.type==='choice')h+=optionsHTML(q,rev);
+  else if(q.type==='dictation')h+=dictHTML(q);
+  else if(q.type==='writing')h+=writingHTML(q);
+  else if(state.mode==='student')h+='<textarea data-bind="text" data-k="'+esc(q.id)+'" placeholder="在这里写下你的答案…">'+esc(state.text[q.id]||'')+'</textarea>';
+  /* 按钮 */
+  if(q.type!=='dictation'&&q.type!=='writing'){
+    h+='<div class="acts">';
+    if(q.type==='choice'&&state.mode==='student'&&!rev)h+='<button class="btn pri" data-act="submit" data-q="'+esc(q.id)+'"'+((state.pick[q.id]||[]).length?'':' disabled')+'>提交判分</button>';
+    else if(!rev)h+='<button class="btn pri" data-act="revq" data-q="'+esc(q.id)+'">'+(state.mode==='student'?'对照参考答案':'显示答案')+'</button>';
+    if((q.evidence||[]).length&&passageOf(q)&&(state.mode==='teacher'||rev))h+='<button class="btn locbtn" data-act="loc" data-q="'+esc(q.id)+'">'+(state.locate[q.id]?'取消定位':'定位原文')+'</button>';
+    h+='</div>';
+    if(state.locate[q.id]&&(q.evidence||[]).some(e=>e.note))h+='<div class="evnote">'+q.evidence.filter(e=>e.note).map(e=>'📍 '+esc(e.note)).join('　')+'</div>';
+    h+=revealHTML(q,rev);
+  }
+  return h+'</div>';
+}
+function optionsHTML(q,rev){
+  const a=ansSet(q),pick=state.pick[q.id]||[];
+  return '<div class="opts">'+q.options.map(o=>{
+    const isA=a.includes(o.key),pk=pick.includes(o.key);
+    const cls='opt'+(pk?' picked':'')+(rev?(isA?' ok':(pk?' bad':'')):'');
+    let fb='';
+    if(rev&&(o.analysis||o.basis)){
+      const lab=o.right==null?(isA?'答案':'排除'):(o.right?'表述正确':'表述错误');
+      const good=o.right==null?isA:o.right;
+      fb='<div class="obasis"><b class="'+(good?'':'r')+'">'+lab+'</b>'+(o.basis?'<span class="bs">'+md(o.basis)+'</span>':'')+(o.analysis?'<div>'+md(o.analysis)+'</div>':'')+'</div>';
+    }
+    return '<div class="'+cls+'" data-act="pick" data-q="'+esc(q.id)+'" data-k="'+esc(o.key)+'"><span class="ol">'+esc(o.key)+'</span><div class="ot">'+md(o.text)+fb+'</div></div>';
+  }).join('')+'</div>';
+}
+function revealHTML(q,rev){
+  if(!rev)return '';let h='<div class="reveal">';
+  if(q.type==='choice'){
+    const a=ansSet(q),p=state.pick[q.id]||[];
+    if(state.mode==='student'&&state.submitted[q.id]){
+      const ok=p.length===a.length&&a.every(k=>p.includes(k));
+      h+='<div class="verdict '+(ok?'good':'bad')+'">'+(ok?'✓ 回答正确':'✗ 回答错误 · 你选了 '+(p.join('')||'—'))+'</div>';
+    }
+    h+='<div class="ans"><span class="lbl">正确答案</span><b>'+a.join('')+'</b></div>';
+  }
+  if(q.answer_text)h+='<div><span class="lbl">参考答案</span>'+md(q.answer_text)+'</div>';
+  if((q.points||[]).length)h+='<div><span class="lbl">得分点</span><ol style="margin:4px 0 0;padding-left:1.4em">'+q.points.map(x=>'<li>'+md(x)+'</li>').join('')+'</ol></div>';
+  if(q.analysis)h+='<div><span class="lbl">解析</span>'+md(q.analysis)+'</div>';
+  if((q.approach||[]).length)h+='<div class="method"><h4>'+esc(q.approach_title||'答题思路')+'</h4><ol>'+q.approach.map(x=>'<li>'+md(x)+'</li>').join('')+'</ol></div>';
+  if((q.pitfalls||[]).length)h+='<div class="pit"><b>常见误区</b>　'+q.pitfalls.map(md).join('　·　')+'</div>';
+  return h+'</div>';
+}
+/* 默写 */
+function dictHTML(q){
+  const subs=q.subs||[];if(!subs.length)return '';
+  const si=Math.min(state.subIdx[q.id]||0,subs.length-1),sub=subs[si],k0=q.id+'.'+si;
+  const rev=!!state.subRev[k0]||(state.mode==='teacher'&&state.reveal),stu=state.mode==='student';
+  let h='<div class="sub"><div class="subhead">第 '+(si+1)+' 小问 · 共 '+subs.length+' 问</div><div class="substem">'+md(sub.stem)+'</div>';
+  sub.blanks.forEach((b,bi)=>{
+    const k=k0+'.'+bi,v=state.dict[k]||'';
+    h+='<div class="blank"><span class="bl">'+esc(b.label||'空'+(bi+1))+'</span><input data-bind="dict" data-k="'+k+'" value="'+esc(v)+'" placeholder="'+esc(b.prompt||'默写')+'（可不写标点）"'+(rev&&stu?' readonly':'')+'></div>';
+    if(rev)h+=blankReveal(b,v);
+  });
+  h+='<div class="acts">'+(rev?'':'<button class="btn pri" data-act="subrev" data-q="'+esc(q.id)+'" data-s="'+si+'">'+(stu?'核对作答':'显示答案')+'</button>')
+    +'<button class="btn" data-act="subnav" data-q="'+esc(q.id)+'" data-d="-1"'+(si?'':' disabled')+'>◀ 上一问</button><button class="btn" data-act="subnav" data-q="'+esc(q.id)+'" data-d="1"'+(si<subs.length-1?'':' disabled')+'>下一问 ▶</button></div></div>';
+  return h;
+}
+function hotHTML(b){
+  const hot=(b.hot||[]).map(x=>typeof x==='string'?x:x.c);
+  return Array.from(b.answer).map(c=>hot.includes(c)?'<span class="hot">'+esc(c)+'</span>':esc(c)).join('');
+}
+function diffHTML(b,val){
+  if(blankOK(b,val))return esc(val);
+  const A=Array.from(normalize(b.answer)),chars=Array.from(val),idx=[];
+  chars.forEach((c,i)=>{if(normalize(c))idx.push(i)});
+  const S=idx.map(i=>chars[i]),m=lcsMask(S,A),bad=new Set();
+  idx.forEach((ci,k)=>{if(!m[0][k])bad.add(ci)});
+  let out=chars.map((c,i)=>bad.has(i)?'<span class="wrong">'+esc(c)+'</span>':esc(c)).join('');
+  const miss=m[1].filter(x=>!x).length;
+  return out+(miss?'<span class="miss">（漏写 '+miss+' 字）</span>':'');
+}
+function blankReveal(b,val){
+  let h='<div class="stdans"><span class="lbl">标准答案</span>'+hotHTML(b)+'</div>';
+  const notes=(b.hot||[]).filter(x=>typeof x==='object'&&x.wrong).map(x=>'「'+esc(x.c)+'」易误写为「'+esc(x.wrong)+'」');
+  if(notes.length)h+='<div class="hotnote">易错：'+notes.join('；')+'</div>';
+  if(String(val).trim()){const ok=blankOK(b,val);h+='<div class="mine '+(ok?'good':'bad')+'"><span class="lbl">你的作答</span>'+diffHTML(b,val)+'<b>'+(ok?'✓ 全对':'✗ 有误')+'</b></div>'}
+  return h;
+}
+/* 写作 */
+const WTABS=[['analysis','审题立意'],['structure','结构框架'],['materials','素材库'],['frames','开头结尾'],['model','范文对照'],['rubric','评分量表']];
+function writingHTML(q){
+  const w=q.writing||{},has={analysis:w.analysis,structure:w.structure,materials:w.materials,frames:w.openings||w.endings,model:w.model,rubric:w.rubric};
+  const tabs=WTABS.filter(t=>has[t[0]]);if(!tabs.length)return '';
+  let cur=state.wtab[q.id];if(!tabs.some(t=>t[0]===cur))cur=tabs[0][0];
+  let h='<div class="wtabs">'+tabs.map(t=>'<button class="'+(cur===t[0]?'on':'')+'" data-act="wtab" data-q="'+esc(q.id)+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div class="wbox">';
+  if(cur==='analysis'){
+    h+='<div class="stem" style="font-size:1em">'+md(w.analysis.summary||'')+'</div>';
+    (w.analysis.angles||[]).forEach(a=>{h+='<div class="wcard"><b class="t">'+esc(a.label)+'</b>'+(a.level?' <span class="chip">'+esc(a.level)+'</span>':'')+'<div>'+md(a.text)+'</div></div>'});
+    if((w.analysis.traps||[]).length)h+='<div class="pit"><b>跑题 / 偏题风险</b>　'+w.analysis.traps.map(md).join('　·　')+'</div>';
+  }else if(cur==='structure'){
+    h+='<div class="flow">'+w.structure.map(x=>'<div class="step"><b>'+esc(x.part)+'</b>'+(x.words?'　<small>'+esc(x.words)+'</small>':'')+'<div>'+md(x.text)+'</div></div>').join('')+'</div>';
+  }else if(cur==='materials'){
+    h+=w.materials.map(m=>'<div class="wcard"><b class="t">'+esc(m.title)+'</b><div>'+md(m.text)+'</div>'+(m.use?'<div style="color:var(--sub);font-size:.85em">可用于：'+md(m.use)+'</div>':'')+'</div>').join('');
+  }else if(cur==='frames'){
+    if((w.openings||[]).length)h+='<h4>开头</h4>'+w.openings.map(o=>'<div class="wcard"><span class="chip">'+esc(o.type)+'</span><div>'+md(o.text)+'</div></div>').join('');
+    if((w.endings||[]).length)h+='<h4>结尾</h4>'+w.endings.map(o=>'<div class="wcard"><span class="chip">'+esc(o.type)+'</span><div>'+md(o.text)+'</div></div>').join('');
+  }else if(cur==='model'){
+    if(!revealed(q))h+='<div class="lock">🔒 范文已隐藏<br><button class="btn pri" data-act="revq" data-q="'+esc(q.id)+'">显示范文</button></div>';
+    else{const m=w.model;h+='<div class="chips"><b>'+esc(m.title||'范文')+'</b>'+(m.score?'<span class="chip" style="background:var(--green);color:#fff">'+esc(m.score)+'</span>':'')+(m.excerpt?'<span class="chip">节选</span>':'')+'</div><div class="model">'
+      +m.paragraphs.map(p=>'<div class="mp">'+esc(p.text)+'</div><div class="mc">'+(p.comment?md(p.comment):'')+'</div>').join('')+'</div>';}
+  }else if(cur==='rubric'){
+    h+='<table class="rub"><tr><th>维度</th><th>分值</th><th>评分要点</th></tr>'+w.rubric.map(r=>'<tr><td><b>'+esc(r.dim)+'</b></td><td>'+esc(r.max)+'</td><td>'+md(r.desc)+'</td></tr>').join('')+'</table>';
+  }
+  return h+'</div>';
+}
+function renderRight(){
+  const el=$('#right'),s=sec(),keep=el.scrollTop;let h='';
+  h+='<div class="qnav">'+s.questions.map((q,i)=>'<button class="'+(i===state.qi?'on':(state.submitted[q.id]?'done':''))+'" data-act="q" data-i="'+i+'">'+q.no+'</button>').join('')+'<span class="sp"></span>'
+    +'<div class="seg"><button class="'+(state.view==='single'?'on':'')+'" data-act="view" data-v="single">单题</button><button class="'+(state.view==='all'?'on':'')+'" data-act="view" data-v="all">连读</button></div></div>';
+  if(!s.questions.length)h+='<div class="rcard">本板块暂无题目。</div>';
+  else if(state.view==='single')h+=qCard(curQ());
+  else h+=s.questions.map(qCard).join('');
+  el.innerHTML=h;el.scrollTop=state.view==='single'?0:keep;
+}
+function renderNav(){
+  $('#secnav').innerHTML=E.sections.map((s,i)=>{
+    const n=s.questions.length,t=s.questions.reduce((a,q)=>a+q.score,0);
+    return '<button class="'+(i===state.si?'on':'')+'" data-act="sec" data-i="'+i+'">'+esc(s.title)+'<small>'+n+'题 · '+t+'分</small></button>';
+  }).join('');
+}
+function renderHeader(){
+  $('#tag').textContent=E.meta.tag||'讲评课件';
+  $('#title').innerHTML=esc(E.meta.title||'试卷讲评')+(E.meta.subtitle?'<small>'+esc(E.meta.subtitle)+'</small>':'');
+  document.title=(E.meta.title||'试卷讲评')+' · 讲评课件';
+  $('#ctag').textContent=E.meta.tag||'讲评课件';$('#ctitle').textContent=E.meta.title||'试卷讲评';$('#csub').textContent=E.meta.subtitle||'';
+  const sb=$('#scorebox');
+  if(state.mode==='student'){const x=scoreInfo();sb.textContent='已判 '+x.got+' / '+x.judged+' 分（全卷 '+x.total+'）'}else sb.textContent='';
+  const b=$('#banner');
+  if(E.meta.reviewed!==true&&!state.bannerOff){b.hidden=false;b.innerHTML='<span>⚠ 译文、答案与解析由 AI 辅助整理，上课前请对照标准答案核对（核对后在数据里设 reviewed:true 即可去掉本提示）</span><button data-act="bn">✕</button>'}
+  else b.hidden=true;
+}
+function updateDock(){
+  const t=n=>document.querySelector('[data-tool="'+n+'"]');
+  t('mode').textContent=state.mode==='teacher'?'教师模式':'学生模式';t('mode').classList.toggle('on',state.mode==='student');
+  t('reveal').textContent=state.reveal?'答案显示':'答案隐藏';t('reveal').classList.toggle('on',state.reveal);t('reveal').disabled=state.mode==='student';
+  t('annot').classList.toggle('on',state.annotate);
+  const q=curQ();t('locate').classList.toggle('on',!!(q&&state.locate[q.id]));
+  $('#fsv').textContent=Math.round(state.fs*100)+'%';
+  const m=Math.floor(state.timer.sec/60),s=state.timer.sec%60;
+  t('timer').textContent='计时 '+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');t('timer').classList.toggle('on',state.timer.run);
+}
+function render(){renderHeader();renderNav();renderLeft();renderRight();updateDock();syncNotes()}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200)}
+
+/* ---------- 笔记 ---------- */
+const nkey=()=>'yw-notes:'+(E.meta.title||'')+':'+(curQ()?curQ().id:'');
+function syncNotes(){if($('#notes').hidden)return;let v='';try{v=localStorage.getItem(nkey())||''}catch(e){}$('#notesta').value=v}
+$('#notesta').addEventListener('input',e=>{try{localStorage.setItem(nkey(),e.target.value)}catch(_){}});
+
+/* ---------- 打印 ---------- */
+function fillPrint(){
+  let h='<h1>'+esc(E.meta.title||'')+'　讲评讲义</h1>';
+  E.sections.forEach(s=>{
+    h+='<h2>'+esc(s.title)+'</h2>';
+    s.passages.forEach(p=>{h+='<h3>'+esc(p.title||'')+'</h3>'+(p.paragraphs||[]).map(pp=>'<p>'+esc(pp.text)+(pp.trans?'<br><small>译：'+esc(pp.trans)+'</small>':'')+'</p>').join('')});
+    s.questions.forEach(q=>{
+      h+='<div class="q"><b>第 '+q.no+' 题（'+q.score+'分）</b> '+md(q.stem||'');
+      if(q.options)h+=q.options.map(o=>'<div>'+esc(o.key)+'. '+esc(o.text)+'</div>').join('');
+      let a='';
+      if(q.answer)a+='答案：'+esc(q.answer)+'　';
+      if(q.answer_text)a+='参考答案：'+md(q.answer_text)+'　';
+      if(q.analysis)a+='<br>解析：'+md(q.analysis);
+      if(q.subs)a+=q.subs.map((sub,i)=>'<br>第'+(i+1)+'问：'+sub.blanks.map(b=>esc(b.answer)).join(' ／ ')).join('');
+      if((q.approach||[]).length)a+='<br>思路：'+q.approach.map((x,i)=>(i+1)+'）'+md(x)).join(' ');
+      if(a)h+='<div class="a">'+a+'</div>';
+      h+='</div>';
+    });
+  });
+  $('#print-root').innerHTML=h;
+}
+window.addEventListener('beforeprint',fillPrint);
+
+/* ---------- 事件 ---------- */
+function resetStudent(){state.revealQ={};state.submitted={};state.pick={};state.text={};state.dict={};state.subRev={};state.locate={}}
+function go(si,qi){state.si=si;state.qi=qi;state.leftTab='text'}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('.gl');
+  if(g){const was=g.classList.contains('open');document.querySelectorAll('.gl.open').forEach(x=>x.classList.remove('open'));if(!was)g.classList.add('open');return}
+  document.querySelectorAll('.gl.open').forEach(x=>x.classList.remove('open'));
+  const t=e.target.closest('[data-tool]');if(t){tool(t.dataset.tool);return}
+  if(e.target.closest('#cover')){$('#cover').hidden=true;return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const d=a.dataset,q=d.q?sec().questions.find(x=>x.id===d.q):null;
+  switch(d.act){
+    case'sec':go(+d.i,0);break;
+    case'q':state.qi=+d.i;state.leftTab='text';if(state.view==='all'){render();const c=document.getElementById('qc-'+curQ().id);if(c)c.scrollIntoView({behavior:'smooth'});return}break;
+    case'view':state.view=d.v;break;
+    case'ltab':state.leftTab=d.t;break;
+    case'pick':{if(state.submitted[q.id])return;const m=ansSet(q).length>1;let p=state.pick[q.id]||[];
+      if(m)p=p.includes(d.k)?p.filter(x=>x!==d.k):p.concat(d.k);else p=[d.k];state.pick[q.id]=p;break}
+    case'submit':state.submitted[q.id]=true;state.revealQ[q.id]=true;break;
+    case'revq':state.revealQ[q.id]=true;break;
+    case'loc':state.locate[q.id]=!state.locate[q.id];state.leftTab='text';state.scrollLoc=!!state.locate[q.id];break;
+    case'trans':state.openTrans[d.k]=!state.openTrans[d.k];break;
+    case'subrev':state.subRev[q.id+'.'+d.s]=true;break;
+    case'subnav':state.subIdx[q.id]=Math.max(0,(state.subIdx[q.id]||0)+ +d.d);break;
+    case'subjump':state.qi=+d.i;state.subIdx[sec().questions[+d.i].id]=+d.s;break;
+    case'wtab':state.wtab[q.id]=d.t;break;
+    case'bn':state.bannerOff=true;break;
+  }
+  render();
+});
+document.addEventListener('input',e=>{const b=e.target.dataset&&e.target.dataset.bind;if(!b)return;if(b==='dict')state.dict[e.target.dataset.k]=e.target.value;else state.text[e.target.dataset.k]=e.target.value});
+document.addEventListener('dblclick',e=>{
+  const u=e.target.closest('.um');if(!u)return;const pk=u.closest('.para').dataset.pk,t=u.textContent;
+  state.userMarks[pk]=(state.userMarks[pk]||[]).filter(x=>x!==t);renderLeft();
+});
+$('#left').addEventListener('mouseup',()=>{
+  if(!state.annotate)return;const sel=window.getSelection();if(!sel||sel.isCollapsed)return;
+  const t=sel.toString().trim(),n=sel.anchorNode&&(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement),p=n&&n.closest&&n.closest('.para');
+  if(!t||!p)return;const pk=p.dataset.pk;
+  if(PK[pk]&&PK[pk].indexOf(t)>=0){(state.userMarks[pk]=state.userMarks[pk]||[]).push(t);sel.removeAllRanges();renderLeft()}
+});
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  const s=sec();
+  if(e.key==='ArrowRight'){if(state.qi<s.questions.length-1){state.qi++;state.leftTab='text';render()}else if(state.si<E.sections.length-1){go(state.si+1,0);render()}}
+  if(e.key==='ArrowLeft'){if(state.qi>0){state.qi--;state.leftTab='text';render()}else if(state.si>0){go(state.si-1,E.sections[state.si-1].questions.length-1);render()}}
+});
+function tool(n){
+  const q=curQ();
+  switch(n){
+    case'mode':state.mode=state.mode==='teacher'?'student':'teacher';resetStudent();state.reveal=false;break;
+    case'reveal':if(state.mode==='teacher')state.reveal=!state.reveal;break;
+    case'annot':state.annotate=!state.annotate;toast(state.annotate?'标注已开：在原文中选中文字即可高亮，双击高亮可取消':'标注已关');break;
+    case'locate':if(q&&(q.evidence||[]).length){state.locate[q.id]=!state.locate[q.id];state.leftTab='text';state.scrollLoc=!!state.locate[q.id]}else toast('这道题没有标注原文依据');break;
+    case'fsm':state.fs=Math.max(.7,Math.round((state.fs-.1)*10)/10);document.documentElement.style.setProperty('--fs',state.fs);break;
+    case'fsp':state.fs=Math.min(1.8,Math.round((state.fs+.1)*10)/10);document.documentElement.style.setProperty('--fs',state.fs);break;
+    case'timer':
+      if(state.timer.run){clearInterval(state.timer.h);state.timer.run=false}
+      else{state.timer.run=true;state.timer.h=setInterval(()=>{state.timer.sec++;updateDock()},1000)}break;
+    case'draw':{const s=sec(),pool=s.questions.map((x,i)=>i).filter(i=>!state.drawn[s.id+i]);
+      if(!pool.length){s.questions.forEach((x,i)=>delete state.drawn[s.id+i]);return tool('draw')}
+      const i=pool[Math.floor(Math.random()*pool.length)];state.drawn[s.id+i]=1;state.qi=i;state.leftTab='text';toast('抽到：第 '+s.questions[i].no+' 题');break}
+    case'cover':$('#cover').hidden=false;return;
+    case'notes':$('#notes').hidden=!$('#notes').hidden;break;
+    case'theme':state.theme=(state.theme+1)%3;document.documentElement.setAttribute('data-theme',['','light','dark'][state.theme]);break;
+    case'print':fillPrint();window.print();return;
+    case'fold':{const b=$('#dockbox').hidden=!$('#dockbox').hidden;$('#dockmini').hidden=!b;return}
+  }
+  render();
+}
+/* 双击计时器清零 */
+document.querySelector('[data-tool="timer"]').addEventListener('dblclick',()=>{clearInterval(state.timer.h);state.timer={run:false,sec:0,h:null};updateDock()});
+if(E.meta.cover===true)$('#cover').hidden=false;
+render();
+})();
+</script>
+</body>
+</html>
